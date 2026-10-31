@@ -1,0 +1,6 @@
+{
+  "name": "@cengiz/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IP-02 PostgreSQL şema, migration ve veri erişimi sınırı."
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@cengiz/config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "İşletme ve ortam yapılandırması sınırı."
+}

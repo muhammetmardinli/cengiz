@@ -1,0 +1,6 @@
+{
+  "name": "@cengiz/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API, olay, CSV ve yapılandırma sözleşmeleri sınırı."
+}

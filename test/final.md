@@ -1,0 +1,93 @@
+# Doğrulama ve teslim kanıtı
+
+Bu dosya paketler ilerledikçe gerçek çalıştırma sonuçlarıyla güncellenir. Bir paketin burada kaydı bulunması uygulamanın veya diğer paketlerin doğrulandığı anlamına gelmez.
+
+## IP-00 — Yerel bilgisayar ve araçlar
+
+| Alan | Sonuç |
+| --- | --- |
+| Kayıt tarihi | 1 Kasım 2026 (Europe/Istanbul) |
+| Durum | Doğrulandı; IP-01 için yerel ortam engeli yok |
+| Proje kökü | `D:\İŞ\CEngiz` |
+| Başlangıç içeriği | `Yönetim/` içinde `intent.md`, `roadmap.md`, `arch.md`, `design.md`, `work-packages.md`; uygulama kodu ve Git deposu yok |
+| İşletim sistemi | Windows 10 Home, 64 bit, sürüm 22H2 / build 19045 |
+| İşlemci | Intel Core i5-1135G7, 8 mantıksal işlemci |
+| Bellek | 7,78 GiB kullanılabilir fiziksel bellek; ölçüm anında 1,14 GiB boş |
+| Disk | C: 19,68 GiB boş / 238,36 GiB toplam; D: 66,31 GiB boş / 465,42 GiB toplam |
+| Git | `git version 2.55.0.windows.4` |
+| Node.js | `v24.19.0`; Node 24 LTS serisinde |
+| npm | `npm.cmd --version` → `11.17.0` |
+| VS Code CLI | `code.cmd` PATH'te; `1.144.0` sürüm çıktısı alındı |
+| Docker / Compose | Kurulu değil; daemon ve Compose doğrulanmadı |
+| PostgreSQL | `C:\Program Files (x86)\PostgreSQL\17\bin` altında `initdb`, `postgres`, `pg_ctl`, `psql`, `pg_isready` sürüm `17.6` |
+| Mevcut PostgreSQL servisi | `postgresql-17` durumu `Stopped`, başlangıç türü `Disabled`; servis ayarı ve mevcut veri dizini değiştirilmedi |
+| 3000 / 5432 | İlk kontrolde ikisi de `127.0.0.1` üzerinde boştu; PostgreSQL provası 5432'de çalıştı ve durduruldu |
+
+### Seçilen yerel yol
+
+Projeye ayrılmış **doğrudan PostgreSQL 17** kurulumu/çalıştırması kullanılacak. Kurulu PostgreSQL ikilileri ile geçici, ayrı bir veri kümesi başarıyla çalıştırıldı. IP-02, geliştirme ve test veritabanlarını ayrı kuracak; kapalı sistem servisi veya içindeki olası mevcut veriler projeye bağlanmayacak. Docker Desktop bu makinede kurulu değildir. [Docker'ın güncel Windows kurulum koşulları](https://docs.docker.com/desktop/setup/install/windows-install/) Windows 10 için Enterprise/Pro/Education sürümlerini ve 8 GB RAM'i listeliyor; bu nedenle Docker kurulumu IP-00 çıkışı için gerekli görülmedi.
+
+PostgreSQL 17 desteklenen ana sürümdür. Kurulu `17.6`, [PostgreSQL sürüm tablosundaki](https://www.postgresql.org/support/versioning/) güncel `17.11` yama sürümünün gerisindedir. Kalıcı proje kümesi kurulmadan önce IP-02'de güvenli yama güncellemesi değerlendirilecek; mevcut sistem verisi üzerine kör kurulum yapılmayacak. Node 24 LTS serisi geçerlidir; [Node.js yayınlarında](https://nodejs.org/en/blog) daha yeni 24.x yaması vardır. IP-01 bağımlılık uyumluluğu kontrolünde yama yükseltme ihtiyacını değerlendirecek.
+
+PowerShell'in yürütme ilkesi `npm.ps1` dosyasını engelliyor; `npm.cmd` sorunsuz çalıştı. Proje komutlarında Windows PowerShell için `npm.cmd` kullanılacak. Sistem genelindeki PowerShell yürütme ilkesi değiştirilmedi.
+
+### Gerçek kontroller
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `git --version`, `node --version`, `npm.cmd --version` | Sürüm çıktıları alındı |
+| `docker --version`, `docker compose version` | Komut bulunamadı; doğrudan PostgreSQL yolu seçildi |
+| `initdb.exe --version`, `postgres.exe --version`, `pg_ctl.exe --version`, `psql.exe --version` | Hepsi `17.6` |
+| Geçici klasörde `initdb -U ip00_probe -A trust --locale=C --encoding=UTF8` | Başarılı; `trust` yalnız tek kullanımlık yerel provada kullanıldı |
+| `pg_ctl -o '-h 127.0.0.1 -p 5432' -w start` | Geçici sunucu başladı |
+| `pg_isready -h 127.0.0.1 -p 5432` | `accepting connections` |
+| `psql -h 127.0.0.1 -p 5432 -U ip00_probe -d postgres -Atqc 'SHOW server_version'` | `17.6` |
+| `pg_ctl -m fast -w stop` ve geçici klasör temizliği | Sunucu durdu; prova verisi temizlendi |
+
+İlk `initdb` denemesi sandbox kısıtlaması ve Windows'un Türkçe yerel ayar adındaki ASCII dışı karakterler nedeniyle başarısız oldu. Aynı prova, geçici küme için açık `C` yerel ayarıyla ve sistem yürütme izniyle yeniden çalıştırıldığında geçti. Bu, kalıcı proje veritabanının kurulmuş olduğu anlamına gelmez.
+
+### Açık işler ve sınır
+
+- IP-01: Git deposu, uygulama iskeleti, `README.md` ve kalite komutları.
+- IP-02: Kalıcı, projeye özel PostgreSQL geliştirme/test veritabanları, kimlik bilgileri, migration ve gerekirse 17.x yama güncellemesi.
+- Uygulama testleri henüz çalıştırılmadı; uygulama kodu yok.
+- IP-00 için kullanıcıdan ek işlem gerekmiyor.
+
+## IP-01 — Git, uygulama iskeleti ve kalite komutları
+
+| Alan | Sonuç |
+| --- | --- |
+| Kayıt tarihi | 1 Kasım 2026 (Europe/Istanbul) |
+| Durum | Doğrulandı; IP-02 hazır |
+| Sürüm | Kök ve web çalışma alanı `0.1.0`; Next.js `16.4.3`, React `19.3.1`, TypeScript `5.9.3` |
+| Paket yöneticisi | npm 11; tek kök `package-lock.json` |
+| Depo | `D:\İŞ\CEngiz` içinde yerel Git deposu, `main` dalı; uzak depo yok |
+| Çalışan alan | `apps/web` Next.js App Router; `/` ve `/api/health` |
+| Ayrılmış sınırlar | `apps/worker`, `packages/commerce`, `db`, `contracts`, `integrations`, `config`, `ui`; henüz çalışır işlev veya sahte başarı scriptleri yok |
+| CI | `.github/workflows/ci.yml` `npm ci` ve `npm run check` için hazır; uzak depo olmadığı için GitHub üzerinde çalıştırılmadı |
+
+### Gerçek kontroller
+
+| Komut / kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd ci --no-audit --no-fund` | Temiz lockfile kurulumu başarılı; 379 paket |
+| `npm.cmd run env:check` | Şablon ve varsa süreç `PORT`/`APP_ORIGIN` biçimi geçerli |
+| `npm.cmd run lint` | Başarılı; yalnız kaynak ve ESLint yapılandırması tarandı |
+| `npm.cmd run typecheck` | Başarılı |
+| `npm.cmd run build` | Başarılı; `/` statik, `/api/health` dinamik |
+| `npm.cmd run test` | Üretim sunucusu geçici portta açıldı; ana sayfa ve sağlık HTTP smoke testi geçti |
+| `npm.cmd run check` | Temiz kurulum ve lint düzeltmesi sonrasında bütün zincir başarılı |
+| `npm.cmd run dev` | `127.0.0.1:3000` üzerinde açıldı; ana sayfa HTTP 200 ve beklenen başlık |
+| `GET /api/health` geliştirme sunucusunda | HTTP 200, `{"status":"ok","service":"web"}`, `Cache-Control: no-store` |
+| Test sonrası port kontrolü | `3000` ve smoke testinin geçici portu yeniden boş |
+| `git check-ignore` | `debug.log`, `node_modules`, `.next`, `tsconfig.tsbuildinfo` izleme dışında |
+
+İlk ESLint 10 denemesi daha önce üretilmiş `.next` ve `node_modules` dosyalarını taradığı için başarısız oldu. Lint hedefi kaynak dosyalarına indirildi; son `lint` ve `check` başarılıdır. Doğrudan ESLint 10 kullanılıyor, fakat `eslint-config-next@16.4.3` bağımlılık ağacında ESLint 9 da bulunuyor ve npm temiz kurulumda onun için destek süresi uyarısı veriyor. Bu uyarı saklanmadı; ileride Next yapılandırma paketi güncellenirken yeniden değerlendirilecek.
+
+Git deposu sandbox hesabıyla oluştuğundan Windows kullanıcı hesabı sahiplik uyarısı verdi. Kullanıcının Git yapılandırmasına yalnız `D:/İŞ/CEngiz` güvenli dizini eklendi; normal hesapla `git status` çalışıyor. Var olan `debug.log` korunup Git dışında tutuldu.
+
+### Sınır ve sıradaki iş
+
+- Sağlık ucu yalnız web sürecinin canlılığını bildirir; veritabanı veya harici sağlayıcı hazır olduğunu iddia etmez.
+- IP-02 projeye özgü kalıcı PostgreSQL geliştirme/test kümelerini, migration ve şema temelini kuracak.
+- Gerçek ürün, ödeme, sipariş ve yönetici işlemleri henüz yoktur.

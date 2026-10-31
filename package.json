@@ -1,0 +1,23 @@
+{
+  "name": "cengiz-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @cengiz/web",
+    "start": "npm run start -w @cengiz/web",
+    "lint": "npm run lint -w @cengiz/web",
+    "typecheck": "npm run typecheck -w @cengiz/web",
+    "build": "npm run build -w @cengiz/web",
+    "test": "node scripts/smoke-health.mjs",
+    "env:check": "node scripts/check-env.mjs",
+    "check": "npm run env:check && npm run lint && npm run typecheck && npm run build && npm run test"
+  }
+}
