@@ -7,7 +7,7 @@
 | Gereksinim temeli | [intent.md](intent.md), sürüm 1.4 |
 | Durum | Plan hazır; uygulama, sağlayıcı bağlantısı veya canlı satış henüz yapılmadı |
 | Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.4 ve yönetici paneli [design.md](design.md) |
-| Güncel çalışma sırası | [work-packages.md](work-packages.md) içinde IP-00 ve IP-01 doğrulandı, IP-02 hazır; yönetici tasarımı hazır, müşteri mağazası tasarımı IP-26'da tamamlanacak |
+| Güncel çalışma sırası | [work-packages.md](work-packages.md) içinde IP-00–IP-02 doğrulandı, IP-03 hazır; yönetici tasarımı hazır, müşteri mağazası tasarımı IP-26'da tamamlanacak |
 | Doğrulanmış girdiler | Önceki bütçe ≤$30/ay; yeni karşılaştırmalar TL; JS/TS/React ve Python; V1 Türkiye öncelikli, yurt dışı ertelenebilir |
 | Kesinleşmemiş alanlar | Yerel yönetilen hosting/DB, KDV dahil TL toplam ve kaynaklar, sağlayıcı hesapları, takvim/bakım; yabancı pazar V1 koşulu değil |
 

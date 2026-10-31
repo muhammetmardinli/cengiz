@@ -13,11 +13,27 @@
   "scripts": {
     "dev": "npm run dev -w @cengiz/web",
     "start": "npm run start -w @cengiz/web",
-    "lint": "npm run lint -w @cengiz/web",
-    "typecheck": "npm run typecheck -w @cengiz/web",
+    "lint": "npm run lint -w @cengiz/web && npm run lint -w @cengiz/config && npm run lint -w @cengiz/db && eslint scripts/*.mjs scripts/db/*.mjs",
+    "typecheck": "npm run typecheck -w @cengiz/web && npm run typecheck -w @cengiz/config && npm run typecheck -w @cengiz/db",
     "build": "npm run build -w @cengiz/web",
     "test": "node scripts/smoke-health.mjs",
     "env:check": "node scripts/check-env.mjs",
-    "check": "npm run env:check && npm run lint && npm run typecheck && npm run build && npm run test"
+    "check": "npm run env:check && npm run lint && npm run typecheck && npm run build && npm run test",
+    "db:init": "node scripts/db/local.mjs init",
+    "db:setup": "npm run db:init && npm run db:migrate && npm run db:migrate:test && npm run db:grants && npm run db:seed && npm run db:verify",
+    "db:start": "node scripts/db/local.mjs start",
+    "db:stop": "node scripts/db/local.mjs stop",
+    "db:status": "node scripts/db/local.mjs status",
+    "db:grants": "node scripts/db/local.mjs grants",
+    "db:generate": "npm run generate -w @cengiz/db",
+    "db:migrate": "npm run migrate -w @cengiz/db",
+    "db:migrate:test": "npm run migrate:test -w @cengiz/db",
+    "db:seed": "npm run seed -w @cengiz/db",
+    "db:verify": "npm run verify -w @cengiz/db",
+    "db:test": "npm run test:db -w @cengiz/db"
+  },
+  "devDependencies": {
+    "eslint": "10.14.0",
+    "typescript-eslint": "8.72.1"
   }
 }

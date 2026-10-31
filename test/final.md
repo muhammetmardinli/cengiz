@@ -91,3 +91,36 @@ Git deposu sandbox hesabıyla oluştuğundan Windows kullanıcı hesabı sahipli
 - Sağlık ucu yalnız web sürecinin canlılığını bildirir; veritabanı veya harici sağlayıcı hazır olduğunu iddia etmez.
 - IP-02 projeye özgü kalıcı PostgreSQL geliştirme/test kümelerini, migration ve şema temelini kuracak.
 - Gerçek ürün, ödeme, sipariş ve yönetici işlemleri henüz yoktur.
+
+## IP-02 — Yerel PostgreSQL, migration ve veri temeli
+
+| Alan | Sonuç |
+| --- | --- |
+| Kayıt tarihi | 1 Kasım 2026 (Europe/Istanbul) |
+| Durum | Doğrulandı; IP-03 hazır |
+| Yerel sunucu | PostgreSQL 17.6; projeye özel `local-data/postgres`; yalnız `127.0.0.1:5432` üzerinde çalışıyor |
+| Veri ayrımı | `cengiz_dev` ve `cengiz_test` ayrı DB; uygulama, migration ve hazırlık rolleri ayrı |
+| Şema | Drizzle ile üretilmiş ilk sürümlü SQL: `stores`, `store_config_versions`, `audit_events` |
+| Kimlik bilgileri | Rastgele parolalar yalnız Git dışındaki `.env.local` içinde; Windows ACL dosya ve `local-data` için mevcut kullanıcı, SYSTEM ve yöneticilerle sınırlı |
+| Yerel servis | Önceden var olan `postgresql-17` Windows servisi `Stopped` / `Disabled`; değiştirilmedi |
+
+### Gerçek kontroller
+
+| Komut / kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd ci --no-audit --no-fund` | Temiz lockfile kurulumu başarılı; 374 paket |
+| `npm.cmd run check` | Ortam doğrulama, lint, typecheck, Next üretim build ve iki HTTP smoke testi geçti |
+| `npm.cmd run db:generate` | İlk şema için SQL ve Drizzle snapshot üretildi |
+| `npm.cmd run db:init` | Boş projeye özel küme, iki DB ve üç rol kuruldu; tekrar çalıştırma da geçti |
+| `npm.cmd run db:migrate` / `db:migrate:test` | Her iki boş DB'ye ilk migration uygulandı; tekrar çalıştırma geçti |
+| `npm.cmd run db:grants` | Uygulama rolü tablo izinleri uygulandı; `audit_events` UPDATE/DELETE reddediliyor |
+| `npm.cmd run db:seed` | `demo-local` sentetik mağaza ve yapılandırma v1 eklendi; tekrar çalıştırmada ikinci kayıt oluşmadı |
+| `npm.cmd run db:setup` | Belgelenen bütün kurulum zinciri mevcut veri üzerinde tekrar geçti; her DB'de bir migration, geliştirmede bir seed, testte sıfır seed |
+| `npm.cmd run db:test` | Gerçek PostgreSQL üzerinde 5/5 geçti: DB/rol ayrımı, transaction rollback, unique ve CHECK kısıtları, test verisi yalıtımı, audit UPDATE reddi |
+| `npm.cmd run db:stop`, `db:start`, `db:verify` | Yeniden başlatma sonrası mağaza ve migration kayıtları yerinde; yanlış parola PostgreSQL `28P01` ile reddedildi |
+| Ağ / kimlik doğrulama | Dinleme yalnız `127.0.0.1:5432`; `pg_hba.conf` yerel TCP kuralları `scram-sha-256` |
+| `git check-ignore` | `.env.local` ve `local-data/postgres/PG_VERSION` izleme dışında |
+
+İlk `db:init` denemesinde Windows'ta alt süreçten devralınan çıktı borusu komutun bitmesini geciktirdi; `pg_ctl` başlatma/durdurma çağrıları düzeltildi ve tekrar sınandı. İlk doğrulama denemesinde PostgreSQL IP gösterimi `127.0.0.1/32` döndüğü için adres karşılaştırması düzeltildi; son `db:verify` geçti. Dosyaların ilk Windows ACL'leri proje dizininden geniş izinler devralıyordu; mevcut kurulum daraltıldı ve `db:init` bu izinleri otomatik uygular hale getirildi.
+
+Yerel küme 17.6 ikilileriyle çalışır. Daha yeni 17.x yamasına geçiş, sistemdeki mevcut PostgreSQL kurulumuna ve olası verisine müdahale gerektirdiği için bu pakette yapılmadı. Uzak Git deposu bağlı olmadığı için CI çalışması yereldeki `check` kanıtıyla sınırlıdır; CI henüz gerçek PostgreSQL testi çalıştırmaz. Canlı veritabanı, gerçek müşteri verisi, ürün, sipariş ve ödeme bu paketin kapsamı dışındadır.

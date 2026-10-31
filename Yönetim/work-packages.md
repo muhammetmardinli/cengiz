@@ -6,8 +6,8 @@
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
 | Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00 ve IP-01 doğrulandı; sıradaki IP-02 hazır |
-| Uygulama durumu | Yerel ortam, Git deposu ve Next.js/TypeScript başlangıcı doğrulandı; ticaret modülleri henüz uygulanmadı |
+| Şu anki iş | IP-00–IP-02 doğrulandı; sıradaki IP-03 hazır |
+| Uygulama durumu | Yerel ortam, Git deposu, Next.js/TypeScript ve PostgreSQL veri temeli doğrulandı; ticaret modülleri henüz uygulanmadı |
 | Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
 | Yürütme kaydı | Bu dosyanın paket durum tablosu ve proje kökündeki [test/final.md](../test/final.md) |
@@ -65,8 +65,8 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | --- | --- | --- | --- | --- |
 | IP-00 | Yerel bilgisayar ve araçlar | — | F03 | Doğrulandı |
 | IP-01 | Git, uygulama iskeleti ve kalite komutları | IP-00 | F04 | Doğrulandı |
-| IP-02 | Yerel PostgreSQL, migration ve veri temeli | IP-01 | F03/F04 | Hazır |
-| IP-03 | Kritik teknik denemeler ve ticari hesap sözleşmeleri | IP-02 | F03 | Planlandı |
+| IP-02 | Yerel PostgreSQL, migration ve veri temeli | IP-01 | F03/F04 | Doğrulandı |
+| IP-03 | Kritik teknik denemeler ve ticari hesap sözleşmeleri | IP-02 | F03 | Hazır |
 | IP-04 | Hosting adayında erken uyumluluk denemesi | IP-03 | F03 | Planlandı |
 | IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | Planlandı |
 | IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Planlandı |
@@ -145,7 +145,7 @@ Bu hedefler gün/hafta tahmini değildir. İlk üç paketin gerçek süreleri g�
 
 ### IP-02 — Yerel PostgreSQL, migration ve veri temeli
 
-**Amaç:** Kalıcı ve testten ayrılmış gerçek PostgreSQL geliştirme ortamı. **Bağımlılık:** IP-01. **Hedef alanlar:** `packages/db`, `packages/config`, yerel Compose yapılandırması.
+**Amaç:** Kalıcı ve testten ayrılmış gerçek PostgreSQL geliştirme ortamı. **Bağımlılık:** IP-01. **Hedef alanlar:** `packages/db`, `packages/config`, IP-00'da seçilen yerel doğrudan PostgreSQL kurulumu.
 
 1. PostgreSQL servisini yalnız ihtiyaç duyulan yerel erişimle kur; kullanıcı/parola yerel ortam dosyasından gelir. Sağlık kontrolü ve kalıcı volume tanımla.
 2. Drizzle/node-postgres bağlantısı, bağlantı havuzu, migration üretme/uygulama ve bağlantı kapatma davranışını ekle. Sunucu gizli bilgisi tarayıcı paketine girmez.

@@ -2,5 +2,21 @@
   "name": "@cengiz/config",
   "version": "0.1.0",
   "private": true,
-  "description": "İşletme ve ortam yapılandırması sınırı."
+  "description": "Sunucu veritabanı ortam yapılandırması başlangıcı.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "18.0.9",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3"
+  }
 }
