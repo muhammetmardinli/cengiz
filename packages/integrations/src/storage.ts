@@ -6,11 +6,12 @@ import { writeImmutable } from "./atomic-file";
 import { IntegrationError } from "./contracts";
 
 export const maxUploadBytes = 10_000_000;
-const refSchema = z.object({
+export const fileReferenceSchema = z.object({
   storeId: z.uuid(), objectId: z.uuid(), version: z.number().int().min(1).max(1_000_000),
   visibility: z.enum(["public", "private"]), contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
   bytes: z.number().int().min(1).max(maxUploadBytes), checksum: z.string().regex(/^[a-f0-9]{64}$/),
 }).strict();
+const refSchema = fileReferenceSchema;
 export type FileReference = z.infer<typeof refSchema>;
 export interface FileStorage {
   readonly id: string;

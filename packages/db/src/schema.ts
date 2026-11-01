@@ -37,6 +37,7 @@ export const storeConfigVersions = pgTable(
     storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "restrict" }),
     version: integer("version").notNull(),
     publicSettings: jsonb("public_settings").$type<Record<string, unknown>>().notNull(),
+    privateSettings: jsonb("private_settings").$type<Record<string, unknown>>().default({}).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
@@ -117,6 +118,20 @@ export const rateLimit = pgTable("auth_rate_limit", {
 });
 
 export type EncryptedEnvelope = { version: 1; iv: string; tag: string; ciphertext: string };
+export const storeConnections = pgTable("store_connections", {
+  storeId: uuid("store_id").notNull().references(() => stores.id),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  version: integer("version").notNull(), provider: varchar("provider", { length: 32 }).notNull(),
+  mode: varchar("mode", { length: 8 }).notNull(),
+  publicConfig: jsonb("public_config").$type<Record<string, string>>().default({}).notNull(),
+  secretEnvelope: jsonb("secret_envelope").$type<EncryptedEnvelope>(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [primaryKey({ columns: [table.storeId, table.kind] }), check("connection_version_positive", sql`${table.version} > 0`), check("connection_kind_valid", sql`${table.kind} IN ('email', 'payment', 'shipping')`), check("connection_mode_valid", sql`${table.mode} IN ('local', 'test', 'live')`)]);
+export const storeLogos = pgTable("store_logos", {
+  id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id),
+  reference: jsonb("reference").$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [index("store_logos_store_time_idx").on(table.storeId, table.createdAt)]);
 export const integrationRequests = pgTable("integration_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
   storeId: uuid("store_id").notNull().references(() => stores.id),

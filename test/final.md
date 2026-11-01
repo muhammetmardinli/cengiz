@@ -260,3 +260,33 @@ Staff daveti domain/audit/outbox/işle aynı transaction'dadır. Better Auth kur
 Geliştirme tarayıcı hata günlüğünde SVG `title` için çoklu metin düğümü kaynaklı React 19 hydration uyuşmazlığı bulundu. Sunucu çıktısının gerçek React ile DOM üzerinde yeniden kullanıldığı testte, düzeltme öncesinde bir kurtarma hatası oluştu. Tek başlık string'iyle hata kapandı; metrik değişimi ve kesin veri tablosu korundu. Grafik eksenleri dar ekranda SVG ile küçülmemesi için 12 px HTML metnine taşındı. Son üretim paketinde bu yeni kaynakların bulunduğu doğrulandı.
 
 Kullanıcının olumlu görünüm geri bildirimi ve DOM testleri, tam genişlik/zoom/Chrome-Edge matrisinin yerine geçirilmedi. Bu nedenle IP-07 **İncelemede** tutuldu: uygulama ve otomatik işlev/yetki kanıtları hazır, ayrıntılı görsel matris açık. [IP-07 uygulama kaydı](../Yönetim/ip07-ui.md) bu sınırı ve ortak bileşen kullanımını açıklar. Sonraki paket IP-08 işletme/ekip ayarlarıdır; müşteri mağazası tasarımı IP-26'da kalır. IP-04 H01 engeli değişmedi.
+
+### IP-08 — İşletme ayarları, bağlantılar ve ekip
+
+1 Kasım 2026'da mağaza ayarları, bağlantılar, ekip, sistem gözlemleri ve işlem geçmişi ekranları uygulandı. `0004_wise_morlun` geliştirme/test DB'lerine uygulandı, uygulama rolü izinleri güncellendi ve `db:verify` geçti. Firma bilgileri uydurulmadı; gerçek sahip parolası/MFA ve entegrasyon anahtarı değiştirilmedi.
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd run check` | Geçti: ortam, tüm workspace lint/typecheck, üretim build, 6 para + 7 React + 4 entegrasyon + 6 ortak UI + 5 panel + 3 settings sözleşme testi ve HTTP smoke |
+| `npm.cmd run settings:test` | **8/8** geçti; gerçek test DB'si, geçici mağazalar ve yerel dosyalar; son servis düzenlemeleriyle tekrar geçti |
+| `npm.cmd run auth:test` | **13/13** geçti; genişleyen kritik komut sözleşmesiyle kimlik regresyonları |
+| `npm.cmd run db:test` | **5/5** geçti; migration/izin/veri ayrımı |
+| Ayar şeması/logo birim kontrolleri | **3/3** geçti; adres/para/modül sınırları, bağlantı komutları ve Sharp ile gerçek çözümleme/metadata temizliği |
+| React onay ve istek sınırı | **2/2** geçti; vazgeçince parola/kod temizliği, onay öncesi yazma olmaması, harici sinyalle birlikte zaman aşımı |
+| Son taslak koruması sonrası web lint ve panel modeli | Geçti; **6/6** model testi: config yenilemesinde taslağı koruma, izin değişiminde eski görünümü yenileme dahil |
+| Son kaynaklarla üretim build/TypeScript | Geçti; ayar, bağlantı, ekip, sistem ve geçmiş route'ları üretim çıktısında |
+| Son üretim build'iyle `npm.cmd run admin:test` | **6/6** geçti; sahip/eleman/anonim/MFA/mağaza sınırları, ayar ve ekip sayfası izinleri, özel firma verisinin yetkisiz HTML/API'ye çıkmaması |
+| Genel istemci çıktısı taraması | 23 dosyada gerçek yerel sır/DB parola eşleşmesi **0**, özel test firma adresi **0**; son taslak koruma işareti mevcut |
+| Geliştirme HTTP kontrolü | Anonim `/api/settings` **401**, `Cache-Control: no-store` |
+| `npm.cmd audit --omit=dev` | **0** bulgu; önceki 15 orta düzey geliştirme aracı bulgusu sürüyor |
+| `npm.cmd run auth:status` | Gerçek aktif sahip **1**, MFA **1**, bekleyen davet **0** |
+| Kullanıcı kontrolü | Mağaza bilgileri, Bağlantılar ve Ekip sayfaları açılıyor; kullanıcı sorun olmadığını bildirdi |
+| Gerçek tarayıcı boyut/zoom/klavye matrisi | **Çalıştırılmadı**; bağlı Browser listesi boş, IP-07 açık kontrolü korunuyor |
+
+Ayar DB suite'i anonim/rol/MFA/Origin/mağaza sınırlarını, config genel/özel ayrımını, değişmez sürüm kaydını, aynı sürüme eşzamanlı iki yazmadan yalnız birinin geçmesini, eski veya değiştirilmiş komut/kanıt reddini sınadı. Ayar ve bağlantı kaydı için gerçek parola + TOTP ile yeni reauth uçları kullanıldı. Diğer kanıt senaryolarında güvenilen DB fixture'ları kullanılır; her senaryoda fiziksel kullanıcı kod girmiş gibi raporlanmaz.
+
+Bağlantı sırlarının şifreli tutulması, okuma/audit yanıtlarında anahtar bulunmaması, boş girişle koruma ve açık silme doğrulandı. Logo sahipliği, kaydetmeden önizleme sınırı, SVG/bozuk/aşırı boyut/piksel reddi ve normalize PNG gerçek dosyalarla sınandı. Ekip davetinin kuyruk kaydı, iptalden sonra tokenın geçmemesi, oturum kapatma ve son sahip koruması geçti. Sentetik mağaza/kullanıcı/dosyalar test sonunda temizlendi; gerçek alıcıya ileti gönderilmedi.
+
+Aktif e-posta yerel yakalayıcıdır. Kaydedilen uzak e-posta/ödeme/kargo tercihleri doğrulanmış bağlantı sayılmaz; yetenek/son kontrol ve yayın eksikleri açık gösterilir. Gerçek yedek, geri dönüş ve medya kapasitesi ölçülmedi. [IP-08 kaydı](../Yönetim/ip08-settings.md) API/veri sınırlarını, komutları ve ekran kullanımını açıklar.
+
+IP-08 **Doğrulandı**; sıradaki IP-09 ürün/fiyat/varyant işinin teknik temeli hazır. IP-07 tam görsel matris kontrolü **İncelemede**, IP-04 H01 erişimi **Engelli** olarak korunur. Yerel geliştirme sunucusu ve worker açık bırakıldı; test üretim sunucusu kapandı. Tam tarayıcı matrisi veya uzak sağlayıcı testi yapılmış gibi raporlanmaz.

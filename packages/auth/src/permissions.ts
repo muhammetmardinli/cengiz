@@ -21,3 +21,4 @@ export function permissionsFor(role: StaffRole, additions: readonly string[] = [
   return new Set<Permission>([...defaults[role], ...additions as Permission[]]);
 }
 export const roleNames = ["owner", "admin", "manager", "employee"] as const;
+export const roleDefinitions = Object.fromEntries(roleNames.map((role) => [role, { defaults: [...defaults[role]], optional: [...optional[role]] }])) as Record<StaffRole, { defaults: Permission[]; optional: Permission[] }>;

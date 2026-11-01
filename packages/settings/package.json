@@ -1,0 +1,7 @@
+{
+  "name": "@cengiz/settings", "version": "0.1.0", "private": true, "type": "module",
+  "exports": { ".": "./src/service.ts", "./runtime": "./src/runtime.ts", "./contracts": "./src/contracts.ts" },
+  "scripts": { "lint": "eslint src tests", "typecheck": "tsc --noEmit", "test": "tsx --test tests/contracts.test.ts", "test:db": "tsx --test tests/settings.test.ts" },
+  "dependencies": { "@cengiz/auth": "0.1.0", "@cengiz/config": "0.1.0", "@cengiz/db": "0.1.0", "@cengiz/integrations": "0.1.0", "drizzle-orm": "0.45.4", "zod": "4.6.7", "sharp": "0.35.5" },
+  "devDependencies": { "@types/node": "24.19.2", "typescript": "5.9.3", "tsx": "4.23.15", "better-auth": "1.7.14" }
+}

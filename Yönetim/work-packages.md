@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 1.5 — 1 Kasım 2026 |
+| Sürüm / tarih | 1.6 — 1 Kasım 2026 |
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
 | Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00–IP-03 ve IP-05/06 doğrulandı; IP-04 H01 erişimi bekliyor; IP-07 uygulandı, görsel boyut matrisi incelemede |
-| Uygulama durumu | Yerel web/DB, para çekirdeği, kimlik/izin, worker/outbox ve yönetim çerçevesi uygulandı; gerçek ticaret ve rapor modülleri henüz uygulanmadı |
+| Şu anki iş | IP-00–IP-03, IP-05/06 ve IP-08 doğrulandı; IP-04 H01 erişimi bekliyor; IP-07 görsel boyut matrisi incelemede; sonraki IP-09 |
+| Uygulama durumu | Yerel web/DB, para çekirdeği, kimlik/izin, worker/outbox, yönetim çerçevesi ve işletme/ekip ayarları uygulandı; gerçek ticaret ve rapor modülleri henüz uygulanmadı |
 | Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
 | Yürütme kaydı | Bu dosyanın paket durum tablosu ve proje kökündeki [test/final.md](../test/final.md) |
@@ -71,8 +71,8 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | Doğrulandı |
 | IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Doğrulandı |
 | IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | İncelemede |
-| IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Planlandı |
-| IP-09 | Ürünler, fiyatlar ve varyantlar | IP-03, IP-07, IP-08 | F05 | Planlandı |
+| IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Doğrulandı |
+| IP-09 | Ürünler, fiyatlar ve varyantlar | IP-03, IP-07, IP-08 | F05 | Hazır — teknik temel tamam; IP-07 görsel matrisi ayrıca açık |
 | IP-10 | Kalıcı medya ve ürün görsel yönetimi | IP-06, IP-09 | F05 | Planlandı |
 | IP-11 | Kategori, koleksiyon ve katalog sorguları | IP-09, IP-10 | F05 | Planlandı |
 | IP-12 | Stok hareketleri ve rezervasyonlar | IP-03, IP-09 | F05 | Planlandı |
@@ -234,6 +234,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 5. Kritik ayar değişimini yeniden doğrulama ve audit'e bağla. İşletim ölçümü yokken sistem durumunu sağlıklı varsayma.
 
 **Doğrulama:** Marka/config değişimi ticaret kodu değiştirmiyor; rol sınırları ve gizli bilgi sızıntısı kontrol ediliyor. **Bitiş:** Admin temel ayarları gerçek DB'de saklanıyor ve yetkili okunuyor. **Dışı:** Müşteri ana sayfa tema yerleşimi. **Bağlar:** REP-01/03, IAM-01, SEC-01; UI16/17/18.
+
+**Uygulama kaydı:** Sürümlü genel/özel config, normalize logo, şifreli bağlantı kaydı, ekip davet/rol/MFA/oturum ekranları, gerçek sistem gözlemleri ve son işlem geçmişi tamamlandı. Parola + yeni TOTP, eski sürüm reddi, mağaza/izin sınırları ve sır sızıntısı testleri geçti. Kullanıcı yeni sayfaların sorunsuz açıldığını bildirdi. Sağlayıcı bilgisi kaydetmek uzak hizmeti etkinleştirmez; yayın eksikleri açık gösterilir. [IP-08 kaydı](ip08-settings.md) ve [test sonuçları](../test/final.md) kapsam/sınırları içerir. IP-07 tam görsel matrisi ve IP-04 H01 engeli korunur; bağımsız katalog geliştirmesinin teknik temeli hazırdır.
 
 ### IP-09 — Ürünler, fiyatlar ve varyantlar
 

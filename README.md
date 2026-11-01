@@ -84,6 +84,10 @@ Panel: <http://127.0.0.1:3000/yonetim>. Başarılı MFA sonrasında bu sayfa aç
 
 Finans ve müşteri alanları role göre sunucuda çıkarılır. Her korunan sayfa gerçek oturum/MFA kontrolü yapar. Ortak `packages/ui` bileşenleri, responsive ölçüler ve açık doğrulama sınırları [IP-07 kaydındadır](Yönetim/ip07-ui.md).
 
+İşletme bilgileri ve logo <http://127.0.0.1:3000/yonetim/ayarlar> adresinden yönetilir. Bağlantılar, ekip, sistem durumu ve işlem geçmişi aynı menüdedir. Kritik kayıtta mevcut parola ve doğrulama uygulamasındaki yeni kod gerekir. Sağlayıcı bilgisi kaydetmek canlı hizmeti etkinleştirmez; e-posta halen yerel kutuya gider. Kurulum, sınırlar ve komutlar [IP-08 kaydındadır](Yönetim/ip08-settings.md).
+
+`npm.cmd run settings:test`, yerel test PostgreSQL'inde ayar/bağlantı sürüm yarışları, gerçek yeniden doğrulama, logo ve ekip akışlarını sınar. `check` zincirindeki settings testleri DB gerektirmeyen şema/görsel çözümleme kontrolleridir. Şema güncellemesi için `db:migrate`, `db:migrate:test` ve `db:grants` sırasıyla çalıştırılır; bu bilgisayarda IP-08 geçişi uygulandı. Mevcut sahip için yeniden bootstrap yapılmaz.
+
 ## Kalite komutları
 
 ```powershell
@@ -94,6 +98,7 @@ npm.cmd run test
 npm.cmd run auth:test
 npm.cmd run worker:test
 npm.cmd run admin:test
+npm.cmd run settings:test
 ```
 
 `test`, para çekirdeği, React giriş/SSR hydration, entegrasyon, ortak UI odağı/kontrastı ve panel veri/rol testlerini, ardından üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. React regresyonları `npm.cmd run test:auth-ui -w @cengiz/web` ile de çalışır. `auth:test`, `db:test`, gerçek süreç ölümü/yeniden teslimi sınayan `worker:test` ve üretim sayfalarındaki gerçek oturum/izinleri sınayan `admin:test` yerel test PostgreSQL'i gerektirir. `admin:test` önce build ister, geçici test mağazalarını ve sunucusunu sonunda temizler; gerçek sahip hesabını değiştirmez. Teknik denemeler ayrıca yürütülür:
@@ -116,7 +121,8 @@ npm.cmd run spike:media
 | `packages/auth` | Yönetici kimliği, MFA, davet, sunucu izinleri, oturum ve audit |
 | `packages/contracts` | Veri ve API sözleşmeleri |
 | `packages/integrations` | Atomik outbox yayıncısı, şifreli talepler, yerel posta/dosya adaptörleri ve ödeme/kargo sözleşmeleri |
-| `packages/config` | Doğrulanmış veritabanı ortam ayarları; işletme ayarları IP-08'de |
+| `packages/config` | Doğrulanmış ortam ve işletme yapılandırması; tarayıcı için saf `/store` şemaları |
+| `packages/settings` | Sürümlü işletme ayarları, şifreli bağlantı yapılandırması, logo ve sistem gözlemleri |
 | `packages/ui` | Ortak erişilebilir arayüz bileşenleri |
 
 Gelişmemiş çalışma alanlarında başarı dönen sahte script yoktur. Uzak Git deposu henüz bağlı değildir; `.github/workflows/ci.yml` yerel `check` zincirini çalıştırmak için hazırdır, uzakta çalıştırılmamıştır.

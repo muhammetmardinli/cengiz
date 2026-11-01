@@ -14,13 +14,14 @@
   },
   "dependencies": {
     "@cengiz/ui": "0.1.0",
+    "@cengiz/settings": "0.1.0",
     "@cengiz/auth": "0.1.0",
     "next": "16.4.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@cengiz/config": "0.1.0"
   },
   "devDependencies": {
-    "@cengiz/config": "0.1.0",
     "@cengiz/db": "0.1.0",
     "better-auth": "1.7.14",
     "drizzle-orm": "0.45.4",

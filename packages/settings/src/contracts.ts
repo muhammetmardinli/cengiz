@@ -1,0 +1,5 @@
+import type { StoreSettings } from "@cengiz/config/store";
+export type ChecklistItem = { id: string; label: string; complete: boolean; detail: string; href: string };
+export type SettingsSnapshot = { version: number; settings: StoreSettings; checklist: ChecklistItem[]; readyToPublish: false };
+export type ConnectionView = { kind: "email" | "payment" | "shipping"; provider: string; mode: string; version: number; config: Record<string, string>; hasCredentials: boolean; secretFields: Record<string, boolean>; updatedAt: string | null; status: "local" | "incomplete" | "saved_unverified"; lastCheckedAt: null; activeAdapter: string; capabilities: { label: string; state: "local_only" | "not_checked" | "not_supported" }[] };
+export type SystemView = { checkedAt: string; database: { observed: true; latencyMs: number }; workerHeartbeatAt: string | null; jobs: { pending: number; failed: number; review: number }; lastLocalDeliveryAt: string | null; backup: "not_measured"; restore: "not_measured"; mediaCapacity: "not_measured" };

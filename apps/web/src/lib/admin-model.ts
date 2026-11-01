@@ -1,7 +1,12 @@
 import type { Permission, StaffRole } from "@cengiz/auth";
 import type { IconName } from "@cengiz/ui";
-export type AdminContext = { storeId: string; storeName: string; name: string; email: string; role: StaffRole; permissions: Permission[] };
+import type { StoreModule } from "@cengiz/config/store";
+export type AdminContext = { storeId: string; storeName: string; name: string; email: string; role: StaffRole; permissions: Permission[]; logoId: string | null; modules: StoreModule[]; settingsVersion: number };
 export const roleLabels: Record<StaffRole, string> = { owner: "Mağaza sahibi", admin: "Yönetici", manager: "Müdür", employee: "Ekip üyesi" };
+export function shouldRefreshPanelContext(context: Pick<AdminContext, "role" | "name" | "permissions" | "settingsVersion">, current: { role: string; name: string; permissions: string[]; settingsVersion: number }, unsavedSettings: boolean) {
+  const identityChanged = current.role !== context.role || current.name !== context.name || [...current.permissions].sort().join() !== [...context.permissions].sort().join();
+  return identityChanged || (current.settingsVersion !== context.settingsVersion && !unsavedSettings);
+}
 export type AdminDestination = { path: string; label: string; icon: IconName; permission: Permission; description: string; children?: AdminDestination[] };
 const destination = (path: string, label: string, icon: IconName, permission: Permission, description: string): AdminDestination => ({ path: `/yonetim${path}`, label, icon, permission, description });
 export const adminNavigation: AdminDestination[] = [
@@ -13,14 +18,22 @@ export const adminNavigation: AdminDestination[] = [
   destination("/raporlar", "Analiz ve raporlar", "chart", "finance.read", "Satış ve operasyon raporları bu alanda yer alacak."),
   destination("/icerik", "İçerik", "content", "content.publish", "Sayfa ve mağaza içerikleri bu alanda yönetilecek."),
   { ...destination("/odemeler", "Ödemeler ve faturalar", "payment", "finance.read", "Doğrulanmış ödeme ve fatura kayıtları bu alanda yer alacak."), children: [destination("/para-iadeleri", "Para iadeleri", "refund", "finance.read", "Para iadelerinin sonuçları bu alanda izlenecek."), destination("/mutabakat", "Mutabakat", "payment", "finance.read", "Ödeme sonuçlarının karşılaştırılması bu alanda yer alacak."), destination("/faturalar", "Faturalar", "content", "finance.read", "Fatura ve belge referansları bu alanda izlenecek.")] },
-  { ...destination("/ayarlar", "Ayarlar", "settings", "providers.manage", "Mağaza ve bağlantı ayarları bu alanda yer alacak."), children: [destination("/ayarlar/ekip", "Ekip ve yetkiler", "users", "staff.manage", "Ekip davetleri ve erişim ayarları bu alanda yönetilecek."), destination("/ayarlar/baglantilar", "Bağlantılar", "globe", "providers.manage", "Ödeme, e-posta ve kargo bağlantıları bu alanda yönetilecek."), destination("/islem-gecmisi", "İşlem geçmişi", "lock", "audit.read", "Yetkili işlem kayıtlarının görünümü bu alanda yer alacak.")] },
+  { ...destination("/ayarlar", "Ayarlar", "settings", "providers.manage", "Mağaza ve bağlantı ayarlarını yönetin."), children: [destination("/ayarlar/ekip", "Ekip ve yetkiler", "users", "staff.manage", "Ekip davetlerini ve erişim ayarlarını yönetin."), destination("/ayarlar/baglantilar", "Bağlantılar", "globe", "providers.manage", "Ödeme, e-posta ve kargo bağlantılarını inceleyin."), destination("/ayarlar/sistem", "Sistem durumu", "chart", "providers.manage", "Ölçülen sistem ve kuyruk durumunu inceleyin."), destination("/islem-gecmisi", "İşlem geçmişi", "lock", "audit.read", "Yetkili işlem kayıtlarını inceleyin.")] },
 ];
 export const otherDestinations = [destination("/urunler/yeni", "Ürün ekle", "plus", "products.write", "Ürün oluşturma ekranı hazırlanıyor. Bu görünümde henüz ürün kaydedilemez.")];
 export const allDestinations = [...adminNavigation.flatMap((item) => [item, ...(item.children ?? [])]), ...otherDestinations];
-export function navigationFor(permissions: readonly Permission[]) {
+export function moduleForPath(path: string): StoreModule | null {
+  if (path === "/yonetim/indirimler") return "promotions";
+  if (path === "/yonetim/icerik") return "content";
+  if (path === "/yonetim/raporlar") return "reports";
+  if (path === "/yonetim/destek") return "support";
+  return null;
+}
+export function moduleEnabled(path: string, modules?: readonly StoreModule[]) { const feature = moduleForPath(path); return !feature || !modules || modules.includes(feature); }
+export function navigationFor(permissions: readonly Permission[], modules?: readonly StoreModule[]) {
   return adminNavigation.flatMap((item) => {
-    const children = item.children?.filter((child) => permissions.includes(child.permission));
-    if (permissions.includes(item.permission)) return [{ ...item, children }];
+    const children = item.children?.filter((child) => permissions.includes(child.permission) && moduleEnabled(child.path, modules));
+    if (permissions.includes(item.permission) && moduleEnabled(item.path, modules)) return [{ ...item, children }];
     // A parent is never linked when its own permission is absent.
     return children?.length ? [{ ...item, path: children[0].path, permission: children[0].permission, children }] : [];
   });

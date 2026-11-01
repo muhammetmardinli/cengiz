@@ -9,7 +9,8 @@ import { eq, inArray } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { createStaffService, type StaffRole } from "@cengiz/auth";
 import { loadDatabaseUrls, projectRoot, serverEnvironment } from "@cengiz/config";
-import { createDatabaseClient, stores, user, account, session, staffMembers, staffSessionAssurance, auditEvents } from "@cengiz/db";
+import { initialStoreSettings, publicStoreSettings } from "@cengiz/config/store";
+import { createDatabaseClient, stores, storeConfigVersions, user, account, session, staffMembers, staffSessionAssurance, auditEvents } from "@cengiz/db";
 
 test("IP-07 production pages enforce real DB sessions, MFA, role and store boundaries", { timeout: 180_000 }, async (t) => {
   const client = createDatabaseClient("test"); const cleanup = createDatabaseClient("test", "migration"); const urls = loadDatabaseUrls();
@@ -19,6 +20,8 @@ test("IP-07 production pages enforce real DB sessions, MFA, role and store bound
   const ids: string[] = []; const listener = createServer(); await new Promise<void>((done) => listener.listen(0, "127.0.0.1", done));
   const port = (listener.address() as { port: number }).port; await new Promise<void>((done) => listener.close(() => done()));
   const origin = `http://127.0.0.1:${port}`;
+  const configuration = initialStoreSettings(store.name, origin); configuration.company.legalName = "Private company HTTP fixture"; configuration.company.address = "Private address HTTP fixture";
+  await client.db.insert(storeConfigVersions).values({ storeId: store.id, version: 1, publicSettings: publicStoreSettings(configuration), privateSettings: { company: configuration.company, contact: configuration.contact, allowedOrigins: configuration.allowedOrigins } });
   const require = createRequire(join(projectRoot(), "apps/web/package.json"));
   const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], {
     cwd: join(projectRoot(), "apps/web"), stdio: "ignore",
@@ -78,6 +81,15 @@ test("IP-07 production pages enforce real DB sessions, MFA, role and store bound
       const payments = await page("/yonetim/odemeler", employee.cookie); assert.ok(payments.body.includes("Bu sayfa için yetkiniz yok"));
       const createProduct = await page("/yonetim/urunler/yeni", employee.cookie); assert.ok(createProduct.body.includes("Bu sayfa için yetkiniz yok"));
     });
+    await t.test("settings and team pages use permission gates and private data stays owner-only", async () => {
+      const ownerSettings = await page("/yonetim/ayarlar", owner.cookie); assert.equal(ownerSettings.status, 200); assert.ok(ownerSettings.body.includes(configuration.company.address));
+      for (const path of ["/yonetim/ayarlar", "/yonetim/ayarlar/baglantilar", "/yonetim/ayarlar/ekip", "/yonetim/ayarlar/sistem", "/yonetim/islem-gecmisi"]) {
+        const denied = await page(path, employee.cookie); assert.ok(denied.body.includes("Bu sayfa için yetkiniz yok")); assert.ok(!denied.body.includes(configuration.company.address));
+      }
+      const settingsApi = await page("/api/settings", employee.cookie); assert.equal(settingsApi.status, 403); assert.ok(!settingsApi.body.includes(configuration.company.address));
+      const membersApi = await page("/api/admin/members", employee.cookie); assert.equal(membersApi.status, 403);
+      const currentOwner = await page("/yonetim", owner.cookie); assert.ok(!currentOwner.body.includes(configuration.company.address));
+    });
     await t.test("different-store, revoked and expired sessions lose page access", async () => {
       requiresLogin(await page("/yonetim", foreign.cookie));
       await client.db.delete(session).where(eq(session.id, employee.sessionId)); requiresLogin(await page("/yonetim", employee.cookie));
@@ -87,6 +99,7 @@ test("IP-07 production pages enforce real DB sessions, MFA, role and store bound
     const exited = new Promise<void>((done) => child.once("exit", () => done())); child.kill(); await Promise.race([exited, new Promise((done) => setTimeout(done, 3000))]);
     if (ids.length) { await cleanup.db.delete(session).where(inArray(session.userId, ids)); await cleanup.db.delete(staffMembers).where(inArray(staffMembers.userId, ids)); await cleanup.db.delete(account).where(inArray(account.userId, ids)); await cleanup.db.delete(user).where(inArray(user.id, ids)); }
     await cleanup.db.delete(auditEvents).where(inArray(auditEvents.storeId, [store.id, otherStore.id]));
+    await cleanup.db.delete(storeConfigVersions).where(inArray(storeConfigVersions.storeId, [store.id, otherStore.id]));
     await cleanup.db.delete(stores).where(inArray(stores.id, [store.id, otherStore.id]));
     await client.close(); await cleanup.close();
   }

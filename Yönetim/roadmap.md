@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm | 1.8 |
+| Sürüm | 1.9 |
 | Tarih | 1 Kasım 2026 |
 | Gereksinim temeli | [intent.md](intent.md), sürüm 1.4 |
-| Durum | IP-00–IP-03 ve IP-05/06 doğrulandı; IP-07 yönetim çerçevesi uygulandı, görsel boyut matrisi incelemede; uzak sağlayıcı ve canlı satış henüz yapılmadı |
-| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.8, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md), [IP-06 işletim kaydı](ip06-operations.md), [IP-07 UI kaydı](ip07-ui.md) ve [design.md](design.md) |
-| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-07 görsel matrisi açık, sonraki paket IP-08 işletme/ekip ayarları; müşteri mağazası tasarımı IP-26'da tamamlanacak |
+| Durum | IP-00–IP-03, IP-05/06 ve IP-08 doğrulandı; IP-07 yönetim çerçevesi uygulandı, görsel boyut matrisi incelemede; uzak sağlayıcı ve canlı satış henüz yapılmadı |
+| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.9, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md), [IP-06 işletim kaydı](ip06-operations.md), [IP-07 UI kaydı](ip07-ui.md), [IP-08 ayar kaydı](ip08-settings.md) ve [design.md](design.md) |
+| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-07 görsel matrisi açık, sonraki paket IP-09 ürün/fiyat/varyant; müşteri mağazası tasarımı IP-26'da tamamlanacak |
 | Doğrulanmış girdiler | Önceki bütçe ≤$30/ay; yeni karşılaştırmalar TL; JS/TS/React ve Python; V1 Türkiye öncelikli, yurt dışı ertelenebilir |
 | Kesinleşmemiş alanlar | Yerel yönetilen hosting/DB, KDV dahil TL toplam ve kaynaklar, sağlayıcı hesapları, takvim/bakım; yabancı pazar V1 koşulu değil |
 
@@ -535,4 +535,4 @@ Tamamlanan: kapsam ve yönetici tasarım belgeleri; IP-00–IP-03 yerel temel ve
 
 Henüz yapılmayan: Gerçek sağlayıcı hesabı/ücretli deneme/satın alma, firma destek teyidi, tamamlanmış ticaret akışları, hizmet/kapasite/yedek testleri veya canlı dağıtım. Raporlanan fiyatlar ürün sayfası verileridir; performans ve hizmet kalitesi testi değildir.
 
-Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 gerçek sahip parola/MFA kurulumu ve IP-06 worker/outbox doğrulandı. IP-07 çerçeve ve ortak bileşenler uygulandı; kullanıcı masaüstü/dar pencere görünümünü olumlu bildirdi. Bağlı Browser olmadığı için tam ekran boyutu/zoom matrisi açık; paket İncelemede. Sonraki paket IP-08 işletme ve ekip ayarlarıdır. IP-03/05/06/07 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.
+Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 gerçek sahip parola/MFA kurulumu, IP-06 worker/outbox ve IP-08 işletme/bağlantı/ekip ayarları doğrulandı. IP-07 çerçeve ve ortak bileşenler uygulandı; kullanıcı masaüstü/dar pencere görünümünü olumlu bildirdi. Bağlı Browser olmadığı için tam ekran boyutu/zoom matrisi açık; paket İncelemede. Yeni ayar/bağlantı/ekip sayfaları için de kullanıcı sorun bildirmedi. IP-09 ürün/fiyat/varyant geliştirmesinin teknik temeli hazır; açık görsel matris bu durumla kapanmış sayılmaz. IP-03/05/06/07/08 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.

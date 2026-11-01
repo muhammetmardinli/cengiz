@@ -3,10 +3,11 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { twoFactor } from "better-auth/plugins";
-import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
-import { createDatabaseClient, user, account, session, stores, staffMembers, staffInvitations, staffSessionAssurance, staffReauth, staffTotpUses, auditEvents } from "@cengiz/db";
+import { createDatabaseClient, user, account, session, stores, storeConfigVersions, staffMembers, staffInvitations, staffSessionAssurance, staffReauth, staffTotpUses, auditEvents, integrationRequests, integrationOutbox } from "@cengiz/db";
 import * as schema from "@cengiz/db/schema";
+import { connectionCommandSchema, settingsCommandSchema, revokeMemberSessionsSchema, optionalModules } from "@cengiz/config";
 import { type AuthMailSender, type AuthMessage } from "./mail";
 import { permissionsFor, roleNames, type Permission, type StaffRole } from "./permissions";
 
@@ -25,6 +26,7 @@ const canonical = (value: unknown): string => {
 };
 const inviteInput = z.object({ email: z.email().max(254).transform((value) => value.toLowerCase()), name: z.string().trim().min(1).max(100), role: z.enum(roleNames) }).strict();
 const memberCommand = z.object({ action: z.literal("member.update"), memberId: z.uuid(), version: z.number().int().positive(), role: z.enum(roleNames), status: z.enum(["active", "disabled"]), permissions: z.array(z.string()).max(20) }).strict();
+const criticalCommand = z.union([memberCommand, settingsCommandSchema, connectionCommandSchema, revokeMemberSessionsSchema]);
 const maskEmail = (email: string) => `${email.slice(0, 1)}***@${email.split("@")[1]}`;
 const deviceLabel = (agent: string | null) => {
   const system = /Android/i.test(agent ?? "") ? "Android" : /iPhone|iPad/i.test(agent ?? "") ? "iOS" : /Windows/i.test(agent ?? "") ? "Windows" : /Mac/i.test(agent ?? "") ? "macOS" : /Linux/i.test(agent ?? "") ? "Linux" : "Cihaz";
@@ -230,6 +232,9 @@ export function createStaffService(options: { client: Client; storeId: string; s
 
   async function reauthenticate(headers: Headers, password: string, code: string, command: unknown, correlationId: string) {
     const identity = await requireStaff(headers);
+    const parsedCommand = criticalCommand.parse(command);
+    const requiredPermission = parsedCommand.action === "settings.update" || parsedCommand.action === "connection.update" ? "providers.manage" : "staff.manage";
+    if (!identity.permissions.has(requiredPermission) && !(parsedCommand.action === "member.update" && identity.permissions.has("roles.manage"))) throw new AccessError("PERMISSION_DENIED");
     await limit(`reauth:${identity.userId}`);
     try { await auth.api.verifyPassword({ headers, body: { password } }); } catch { throw new AccessError("REAUTHENTICATION_FAILED", 401); }
     const verified = await handleAuth(new Request(`${baseURL}/api/auth/two-factor/verify-totp`, { method: "POST", headers, body: JSON.stringify({ code }) }));
@@ -242,6 +247,11 @@ export function createStaffService(options: { client: Client; storeId: string; s
     return { token, expiresIn: 300 };
   }
 
+  async function claimReauthentication(tx: Transaction, identity: Identity, command: unknown, token: string) {
+    const claimed = await tx.update(staffReauth).set({ consumedAt: new Date() }).where(and(eq(staffReauth.tokenHash, digest(token)), eq(staffReauth.sessionId, identity.sessionId), eq(staffReauth.commandHash, digest(canonical(command))), isNull(staffReauth.consumedAt), gt(staffReauth.expiresAt, new Date()))).returning();
+    if (!claimed.length) throw new AccessError("REAUTHENTICATION_REQUIRED", 401);
+  }
+
   async function changeMember(headers: Headers, command: z.infer<typeof memberCommand>, reauthToken: string, correlationId: string) {
     await client.db.transaction(async (tx) => {
       await lockStore(tx);
@@ -252,8 +262,7 @@ export function createStaffService(options: { client: Client; storeId: string; s
       const roleChange = target.role !== command.role || canonical(target.permissions) !== canonical(command.permissions);
       if (!actor.permissions.has(roleChange ? "roles.manage" : "staff.manage") || (actor.role !== "owner" && (target.role === "owner" || command.role === "owner"))) throw new AccessError("PERMISSION_DENIED");
       try { permissionsFor(command.role, command.permissions); } catch { throw new AccessError("INVALID_PERMISSIONS", 400); }
-      const claimed = await tx.update(staffReauth).set({ consumedAt: new Date() }).where(and(eq(staffReauth.tokenHash, digest(reauthToken)), eq(staffReauth.sessionId, actor.sessionId), eq(staffReauth.commandHash, digest(canonical(command))), isNull(staffReauth.consumedAt), gt(staffReauth.expiresAt, new Date()))).returning();
-      if (!claimed.length) throw new AccessError("REAUTHENTICATION_REQUIRED", 401);
+      await claimReauthentication(tx, actor, command, reauthToken);
       if (target.role === "owner" && target.status === "active" && (command.role !== "owner" || command.status !== "active")) {
         const owners = await tx.select({ id: staffMembers.id }).from(staffMembers).where(and(eq(staffMembers.storeId, storeId), eq(staffMembers.role, "owner"), eq(staffMembers.status, "active")));
         if (owners.length <= 1) throw new AccessError("LAST_OWNER_PROTECTED", 409);
@@ -280,19 +289,61 @@ export function createStaffService(options: { client: Client; storeId: string; s
         return response({ activated: true }, 200, correlationId);
       }
       const identity = await requireStaff(request.headers);
-      if (path === "session" && request.method === "GET") return response({ storeId, userId: identity.userId, memberId: identity.memberId, name: identity.name, role: identity.role, permissions: [...identity.permissions] }, 200, correlationId);
+      if (path === "session" && request.method === "GET") return response({ storeId, userId: identity.userId, memberId: identity.memberId, name: identity.name, role: identity.role, permissions: [...identity.permissions], ...await brandContext() }, 200, correlationId);
       if (path === "invitations" && request.method === "POST") {
         const input = inviteInput.parse(body);
         return response(await createInvitation(input, identity, correlationId), 201, correlationId);
       }
       if (path === "reauthenticate" && request.method === "POST") {
-        const input = z.object({ password: z.string().min(1).max(128), code: z.string().regex(/^\d{6}$/), command: memberCommand }).strict().parse(body);
+        const input = z.object({ password: z.string().min(1).max(128), code: z.string().regex(/^\d{6}$/), command: criticalCommand }).strict().parse(body);
         return response(await reauthenticate(request.headers, input.password, input.code, input.command, correlationId), 200, correlationId);
       }
       if (path === "members/change" && request.method === "POST") {
         const input = z.object({ command: memberCommand, reauthToken: z.string().min(40).max(100) }).strict().parse(body);
         await changeMember(request.headers, input.command, input.reauthToken, correlationId);
         return response({ changed: true }, 200, correlationId);
+      }
+      if (path === "members" && request.method === "GET") {
+        await requireStaff(request.headers, "staff.manage");
+        const entries = await client.db.select({ id: staffMembers.id, userId: staffMembers.userId, name: user.name, email: user.email, role: staffMembers.role, status: staffMembers.status, permissions: staffMembers.permissions, version: staffMembers.version, mfaEnabled: user.twoFactorEnabled, lastActiveAt: sql<number | null>`(SELECT (extract(epoch FROM max(updated_at)) * 1000)::double precision FROM auth_session WHERE user_id = ${staffMembers.userId} AND expires_at > now())` }).from(staffMembers).innerJoin(user, eq(user.id, staffMembers.userId)).where(eq(staffMembers.storeId, storeId)).orderBy(staffMembers.createdAt, staffMembers.id).limit(100);
+        return response({ members: entries.map((entry) => ({ ...entry, lastActiveAt: entry.lastActiveAt === null ? null : new Date(entry.lastActiveAt).toISOString(), permissions: [...permissionsFor(entry.role as StaffRole, entry.permissions)], additions: entry.permissions })), limited: entries.length === 100 }, 200, correlationId);
+      }
+      if (path === "invitations" && request.method === "GET") {
+        await requireStaff(request.headers, "staff.manage");
+        const invitations = await client.db.select({ id: staffInvitations.id, email: staffInvitations.email, name: staffInvitations.name, role: staffInvitations.role, expiresAt: staffInvitations.expiresAt, createdAt: staffInvitations.createdAt }).from(staffInvitations).where(and(eq(staffInvitations.storeId, storeId), isNull(staffInvitations.consumedAt))).orderBy(desc(staffInvitations.createdAt)).limit(50);
+        const deliveries = invitations.length ? await client.db.select({ hash: integrationRequests.dedupeHash, status: integrationOutbox.status }).from(integrationRequests).innerJoin(integrationOutbox, eq(integrationOutbox.requestId, integrationRequests.id)).where(and(eq(integrationRequests.storeId, storeId), inArray(integrationRequests.dedupeHash, invitations.map((entry) => digest(`invitation:${entry.id}`))))) : [];
+        return response(invitations.map((entry) => ({ ...entry, state: entry.expiresAt > new Date() ? "pending" : "expired", delivery: deliveries.find((delivery) => delivery.hash === digest(`invitation:${entry.id}`))?.status ?? "not_recorded" })), 200, correlationId);
+      }
+      if (path === "invitations/cancel" && request.method === "POST") {
+        const input = z.object({ id: z.uuid() }).strict().parse(body);
+        await client.db.transaction(async (tx) => {
+          await lockStore(tx); const actor = await requireStaff(request.headers, "staff.manage", storeId, tx);
+          const updated = await tx.update(staffInvitations).set({ consumedAt: new Date() }).where(and(eq(staffInvitations.id, input.id), eq(staffInvitations.storeId, storeId), isNull(staffInvitations.consumedAt))).returning({ id: staffInvitations.id });
+          if (!updated.length) throw new AccessError("RESOURCE_FORBIDDEN");
+          await audit(tx, "staff.invitation_cancelled", actor.userId, input.id, correlationId);
+        });
+        return response({ cancelled: true }, 200, correlationId);
+      }
+      if (path === "members/sessions" && request.method === "GET") {
+        await requireStaff(request.headers, "staff.manage");
+        const memberId = z.uuid().parse(new URL(request.url).searchParams.get("memberId"));
+        const [target] = await client.db.select().from(staffMembers).where(and(eq(staffMembers.id, memberId), eq(staffMembers.storeId, storeId)));
+        if (!target || (identity.role !== "owner" && target.role === "owner")) throw new AccessError("RESOURCE_FORBIDDEN");
+        const entries = await client.db.select({ createdAt: session.createdAt, updatedAt: session.updatedAt, expiresAt: session.expiresAt, device: session.userAgent }).from(session).where(and(eq(session.userId, target.userId), gt(session.expiresAt, new Date()))).orderBy(desc(session.updatedAt)).limit(50);
+        return response(entries.map((entry) => ({ ...entry, device: deviceLabel(entry.device) })), 200, correlationId);
+      }
+      if (path === "members/sessions/revoke" && request.method === "POST") {
+        const input = z.object({ command: revokeMemberSessionsSchema, reauthToken: z.string().min(40).max(100) }).strict().parse(body);
+        await client.db.transaction(async (tx) => {
+          await lockStore(tx); const actor = await requireStaff(request.headers, "staff.manage", storeId, tx);
+          const [target] = await tx.select().from(staffMembers).where(and(eq(staffMembers.id, input.command.memberId), eq(staffMembers.storeId, storeId)));
+          if (!target || (actor.role !== "owner" && target.role === "owner")) throw new AccessError("RESOURCE_FORBIDDEN");
+          if (target.version !== input.command.version) throw new AccessError("STALE_COMMAND", 409);
+          await claimReauthentication(tx, actor, input.command, input.reauthToken);
+          await tx.delete(session).where(eq(session.userId, target.userId));
+          await audit(tx, "staff.member_sessions_revoked", actor.userId, target.id, correlationId);
+        });
+        return response({ revoked: true }, 200, correlationId);
       }
       if (path === "sessions" && request.method === "GET") {
         const entries = await client.db.select({ id: session.id, createdAt: session.createdAt, expiresAt: session.expiresAt, device: session.userAgent }).from(session).where(and(eq(session.userId, identity.userId), gt(session.expiresAt, new Date())));
@@ -316,13 +367,23 @@ export function createStaffService(options: { client: Client; storeId: string; s
     } catch (error) { return errorResponse(error, correlationId); }
   }
 
+  async function brandContext() {
+    const [store] = await client.db.select({ name: stores.name, version: stores.configVersion, settings: storeConfigVersions.publicSettings }).from(stores).leftJoin(storeConfigVersions, and(eq(storeConfigVersions.storeId, stores.id), eq(storeConfigVersions.version, stores.configVersion))).where(eq(stores.id, storeId));
+    if (!store) throw new AccessError("RESOURCE_FORBIDDEN");
+    const brand = store.settings?.schemaVersion === 1 ? z.object({ logoId: z.uuid().nullable(), modules: z.array(z.enum(optionalModules)) }).parse(store.settings) : { logoId: null, modules: [...optionalModules] };
+    return { storeName: store.name, settingsVersion: store.version, logoId: brand.logoId, modules: brand.modules };
+  }
   return {
     handleAuth, handleAdmin, requireStaff,
+    limitOperation: limit,
+    async authorizeCritical(tx: Transaction, headers: Headers, command: unknown, token: string, permission: Permission) {
+      const identity = await requireStaff(headers, permission, storeId, tx);
+      await claimReauthentication(tx, identity, criticalCommand.parse(command), token);
+      return identity;
+    },
     async panelContext(headers: Headers) {
       const identity = await requireStaff(headers);
-      const [store] = await client.db.select({ name: stores.name }).from(stores).where(eq(stores.id, storeId));
-      if (!store) throw new AccessError("RESOURCE_FORBIDDEN");
-      return { storeId, storeName: store.name, name: identity.name, email: identity.email, role: identity.role, permissions: [...identity.permissions] };
+      return { storeId, ...await brandContext(), name: identity.name, email: identity.email, role: identity.role, permissions: [...identity.permissions] };
     },
     bootstrapOwner: (input: { email: string; name: string }) => createInvitation(inviteInput.parse({ ...input, role: "owner" }), null, randomUUID()),
   };

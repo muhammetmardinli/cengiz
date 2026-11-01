@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge, Button, DataState, Dialog, Dropdown, Icon, ToastProvider, buttonClass, useToast } from "@cengiz/ui";
-import { allDestinations, initials, navigationFor, roleLabels, type AdminContext } from "@/lib/admin-model";
+import { allDestinations, initials, moduleEnabled, navigationFor, roleLabels, shouldRefreshPanelContext, type AdminContext } from "@/lib/admin-model";
 
 function Sidebar({ context, onNavigate }: { context: AdminContext; onNavigate?: () => void }) {
-  const pathname = usePathname(); const items = navigationFor(context.permissions);
+  const pathname = usePathname(); const items = navigationFor(context.permissions, context.modules);
   const activeGroup = items.find((item) => item.path === pathname || item.children?.some((child) => child.path === pathname));
   const [expanded, setExpanded] = useState<string | null>(activeGroup?.path ?? null);
   return <div className="admin-sidebar">
-    <div className="admin-store"><Link prefetch={false} href="/yonetim" className="admin-store__mark" aria-label={`${context.storeName} genel bakış`} onClick={onNavigate}>{initials(context.storeName)}</Link><div className="admin-store__details"><strong title={context.storeName}>{context.storeName}</strong><span>{context.name}</span><small>{roleLabels[context.role]}</small></div></div>
+    <div className="admin-store"><Link prefetch={false} href="/yonetim" className="admin-store__mark" aria-label={`${context.storeName} genel bakış`} onClick={onNavigate}>{context.logoId ? <Image src={`/api/settings/logo/${context.logoId}`} alt="" width={56} height={56} unoptimized /> : initials(context.storeName)}</Link><div className="admin-store__details"><strong title={context.storeName}>{context.storeName}</strong><span>{context.name}</span><small>{roleLabels[context.role]}</small></div></div>
     {context.permissions.includes("providers.manage") && <Link prefetch={false} href="/yonetim/ayarlar" className="admin-setup" onClick={onNavigate}><Icon name="check" size={16} /><span>Kurulumu tamamla</span><Icon name="arrow" size={16} /></Link>}
     <nav aria-label="Yönetim menüsü" className="admin-navigation">{items.map((item) => {
       const active = activeGroup?.path === item.path; const open = expanded === item.path;
@@ -27,7 +28,7 @@ function Sidebar({ context, onNavigate }: { context: AdminContext; onNavigate?: 
 function PanelSearch({ context, onNavigate, mobile = false }: { context: AdminContext; onNavigate?: () => void; mobile?: boolean }) {
   const router = useRouter(); const [query, setQuery] = useState(""); const [debounced, setDebounced] = useState(""); const [open, setOpen] = useState(false); const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
-  const matches = debounced.trim().length < 2 ? [] : allDestinations.filter((item) => context.permissions.includes(item.permission) && item.label.toLocaleLowerCase("tr-TR").includes(debounced.trim().toLocaleLowerCase("tr-TR"))).slice(0, 5);
+  const matches = debounced.trim().length < 2 ? [] : allDestinations.filter((item) => context.permissions.includes(item.permission) && moduleEnabled(item.path, context.modules) && item.label.toLocaleLowerCase("tr-TR").includes(debounced.trim().toLocaleLowerCase("tr-TR"))).slice(0, 5);
   const listId = mobile ? "mobile-panel-search-results" : "panel-search-results";
   useEffect(() => { const timer = setTimeout(() => setDebounced(query), 300); return () => clearTimeout(timer); }, [query]);
   const navigate = (path: string) => { setOpen(false); setQuery(""); setDebounced(""); onNavigate?.(); router.push(path); };
@@ -54,8 +55,8 @@ function Shell({ context, children }: { context: AdminContext; children: ReactNo
         const response = await fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin", signal: controller.signal });
         if (response.status === 401 || response.status === 403) { setExpired(true); setSurface(null); router.replace("/yonetim/giris"); router.refresh(); return; }
         if (!response.ok) throw new Error("SESSION_CHECK_FAILED");
-        const current = await response.json() as { permissions: string[]; role: string; name: string };
-        if (current.role !== context.role || current.name !== context.name || [...current.permissions].sort().join() !== [...context.permissions].sort().join()) { setExpired(true); setSurface(null); router.refresh(); }
+        const current = await response.json() as { permissions: string[]; role: string; name: string; settingsVersion: number };
+        if (shouldRefreshPanelContext(context, current, !!document.querySelector('[data-unsaved-settings="true"]'))) { setExpired(true); setSurface(null); router.refresh(); }
         setConnectionError(false);
       } catch { if (!controller.signal.aborted) setConnectionError(true); } finally { busy = false; }
     };
@@ -72,7 +73,7 @@ function Shell({ context, children }: { context: AdminContext; children: ReactNo
     } catch { notify("Çıkış tamamlanamadı. Yeniden deneyin.", "danger"); } finally { setSigningOut(false); }
   }
   if (expired) return <div className="ui-theme admin-session-ended"><DataState kind="loading" title="Oturumunuz yeniden doğrulanıyor"><p>Lütfen bekleyin.</p></DataState></div>;
-  const quickLinks = ["/yonetim/ayarlar", "/yonetim/destek", "/yonetim/raporlar", "/yonetim/siparisler"].map((path) => allDestinations.find((item) => item.path === path)!).filter((item) => context.permissions.includes(item.permission));
+  const quickLinks = ["/yonetim/ayarlar", "/yonetim/destek", "/yonetim/raporlar", "/yonetim/siparisler"].map((path) => allDestinations.find((item) => item.path === path)!).filter((item) => context.permissions.includes(item.permission) && moduleEnabled(item.path, context.modules));
   return <div className="ui-theme admin-app">
     <a className="admin-skip" href="#admin-content">İçeriğe geç</a>
     <aside className="admin-desktop-nav"><Sidebar context={context} key={pathname} /></aside>
@@ -97,4 +98,4 @@ function Shell({ context, children }: { context: AdminContext; children: ReactNo
     <Dialog open={surface === "help"} onClose={() => setSurface(null)} title="Yardım"><div className="admin-help"><Badge tone="info">Panel başlangıcı</Badge><p>Menüden yetkiniz olan alanlara geçebilirsiniz. Hazırlanan modüller, açılan sayfada belirtilir.</p><p>Örnek görünümdeki satış ve ürün bilgileri mağazanızın gerçek kayıtları değildir.</p><Link prefetch={false} href="/yonetim/giris?security=1">Hesap güvenliğini ve açık oturumları incele</Link><Button variant="primary" onClick={() => setSurface(null)}>Görünüme dön</Button></div></Dialog>
   </div>;
 }
-export function AdminShell({ context, children }: { context: AdminContext; children: ReactNode }) { return <ToastProvider><Shell key={`${context.name}:${context.role}:${context.permissions.join()}`} context={context}>{children}</Shell></ToastProvider>; }
+export function AdminShell({ context, children }: { context: AdminContext; children: ReactNode }) { return <ToastProvider><Shell key={JSON.stringify([context.storeId, context.email, context.name, context.role, context.permissions, context.settingsVersion])} context={context}>{children}</Shell></ToastProvider>; }

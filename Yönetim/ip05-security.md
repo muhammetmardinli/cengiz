@@ -4,6 +4,8 @@
 
 ## Giriş ve etkinleştirme
 
+**IP-08 eki:** Ekip ekranları ve ayarlar uygulanmıştır. Kritik komut kapsamı `member.update`, `member.sessions.revoke`, `settings.update` ve `connection.update` içerir. Aynı oturum/komut/süre bağlı tek kullanımlı kanıt modeli kullanılır. Üye/davet listeleme, bekleyen daveti iptal ve üyenin bütün oturumlarını kapatma uçları mağaza ve yetki denetimlidir; liste yanıtları token, MFA sırrı veya ham oturum kimliği içermez. Ayrıntılar [IP-08 kaydındadır](ip08-settings.md). Aşağıdaki IP-05 kanıtı ilk uygulama kapsamını anlatır.
+
 - İlk sahip yalnız yerel `auth:bootstrap` komutuyla davet edilir. Web'de açık kayıt veya sahip oluşturma ucu yoktur. Bir sahip ya da geçerli sahip daveti varken bootstrap ikinci davet oluşturmaz.
 - Davet 24 saat geçerlidir; DB'de yalnız SHA-256 özeti saklanır. Token işlem içinde kilitlenip bir kez tüketilir. Davetteki e-posta, isim ve rol sunucuda kayıtlıdır; etkinleştiren tarayıcı rol/e-posta değiştiremez. Mevcut hesap davetinde o hesabın parolası da doğrulanır. Başka mağazanın tokenı, süresi dolmuş veya tüketilmiş token reddedilir.
 - E-posta/parola girişinden sonra aktif staff üyeliği, doğrulanmış e-posta ve oturuma bağlı MFA güvencesi aranır. Yalnız `twoFactorEnabled` bayrağı yönetici erişimi vermez. Müşteri hesabı staff sayılmaz. TOTP uygulaması ve tek kullanımlı kurtarma kodları vardır; telefon/SMS eklenmedi.
