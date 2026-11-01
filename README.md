@@ -1,6 +1,6 @@
 # Yeniden kullanılabilir e-ticaret altyapısı
 
-Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01 uygulama iskeleti, IP-02 yerel veritabanı temeli ve IP-03 teknik denemeleri hazırdır; ürün, sipariş, ödeme ve yönetici işlevleri henüz uygulanmadı. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
+Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01–IP-03 yerel temeli ve IP-05 yönetici kimliği hazırdır. IP-04 hosting denemesi erişim bekler; ürün, sipariş, ödeme ve panel modülleri sonraki paketlerdedir. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
 
 ## Gereksinimler
 
@@ -57,6 +57,23 @@ npm.cmd run db:test
 
 Yerel kurulumda `cengiz_admin` yalnız küme/rol hazırlığına, `cengiz_migrator` şema geçişine, `cengiz_app` uygulama sorgularına ayrılmıştır. `audit_events` uygulama rolü için ekleme/okuma izni taşır; değiştirme/silme izni yoktur. Windows'ta `db:init`, `.env.local` ve `local-data` erişimini mevcut kullanıcı, SYSTEM ve yöneticilerle sınırlar. `/api/health` yalnız web canlılığını bildirir, PostgreSQL hazır olduğunu iddia etmez. Yerel PostgreSQL 17.6 ile doğrulandı; desteklenen en yeni 17.x yamasına yükseltme, mevcut sistem kurulumuna müdahale etmeden ayrıca planlanmalıdır.
 
+## Yönetici girişi
+
+Veritabanı kurulumundan sonra:
+
+```powershell
+npm.cmd run auth:init
+npm.cmd run auth:bootstrap -- --email adres@example.com --name "Görünen Ad"
+npm.cmd run auth:status
+npm.cmd run dev
+```
+
+Giriş: <http://127.0.0.1:3000/yonetim/giris>. İlk sahibin davet bağlantısı `local-data/auth-mail` altında, Git dışında ve daraltılmış Windows erişimiyle saklanır. Davet bağlantısını açıp en az 12 karakterlik parolanızı belirleyin; girişten sonra doğrulama uygulamasını kurup kurtarma kodlarını güvenli saklayın. Yerel yakalayıcı gerçek e-posta göndermez. Mevcut sahip veya geçerli sahip daveti varsa bootstrap ikinci sahip oluşturmaz.
+
+Kullanıcının verdiği kimlikle ilk davet hazırlandı; kişisel parola ve MFA kurulumu kullanıcı tarafından tamamlanır. Bu bilgisayarda `local-data/owner-activation.html` davet için özel kısayoldur. Token/parola/anahtar dosyalarını paylaşmayın veya Git'e eklemeyin. `auth:status` aktif sahip, MFA ve bekleyen davet sayısını gösterir. `AUTH_SECRET`, `APP_ORIGIN`, `STORE_CODE` ve `AUTH_MAIL_MODE` ayarları `auth:init` ile hazırlanır. Yerel yakalayıcı uzak alan adına açılmaz; gerçek gönderici IP-06'da bağlanacak.
+
+Sunucu izinleri, kısa süreli yeniden doğrulama, oturum iptali, API sözleşmesi ve sürüm kararları [IP-05 güvenlik kaydındadır](Yönetim/ip05-security.md). Sonraki route/action, `@cengiz/auth` hizmetinin `requireStaff` kontrolünü kullanır.
+
 ## Kalite komutları
 
 ```powershell
@@ -64,9 +81,10 @@ npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run build
 npm.cmd run test
+npm.cmd run auth:test
 ```
 
-`test`, para çekirdeğinin birim testlerini ve üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. Gerçek PostgreSQL gerektiren denemeler ayrı yürütülür:
+`test`, para çekirdeğinin birim testlerini ve üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. `auth:test` ve `db:test` gerçek yerel test PostgreSQL'i gerektirir. Teknik denemeler ayrıca yürütülür:
 
 ```powershell
 npm.cmd run spike:ip03
@@ -83,6 +101,7 @@ npm.cmd run spike:media
 | `apps/worker` | IP-06'da eklenecek kalıcı arka plan işleri |
 | `packages/commerce` | İlk kesin para, vergi, indirim dağılımı ve iade payı çekirdeği; diğer ticaret kuralları sonraki paketlerde |
 | `packages/db` | PostgreSQL şema, erişim, migration, seed ve gerçek DB testleri |
+| `packages/auth` | Yönetici kimliği, MFA, davet, sunucu izinleri, oturum ve audit |
 | `packages/contracts` | Veri ve API sözleşmeleri |
 | `packages/integrations` | Harici sağlayıcı adaptörleri |
 | `packages/config` | Doğrulanmış veritabanı ortam ayarları; işletme ayarları IP-08'de |

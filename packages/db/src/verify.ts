@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { loadDatabaseUrls } from "@cengiz/config";
 import { Client } from "pg";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const urls = loadDatabaseUrls();
+const journal = JSON.parse(readFileSync(fileURLToPath(new URL("../drizzle/meta/_journal.json", import.meta.url)), "utf8")) as { entries: unknown[] };
 
 async function query<T extends Record<string, unknown>>(target: "development" | "test", role: "application" | "migration", sql: string) {
   const client = new Client({ connectionString: urls.get(target, role), connectionTimeoutMillis: 5_000 });
@@ -21,7 +24,7 @@ assert.equal(testStores[0].count, "0");
 
 for (const target of ["development", "test"] as const) {
   const migrations = await query<{ count: string }>(target, "migration", "SELECT count(*)::text AS count FROM drizzle.__drizzle_migrations");
-  assert.equal(migrations[0].count, "1");
+  assert.equal(migrations[0].count, String(journal.entries.length));
 
   const identity = await query<{ name: string; address: string; superuser: boolean }>(
     target,
@@ -42,4 +45,4 @@ try {
   await denied.end().catch(() => {});
 }
 
-console.log("Geliştirme/test ayrımı, tek seed, tek migration, yerel bağlantı, rol ve parola reddi doğrulandı.");
+console.log("Geliştirme/test ayrımı, tek seed, güncel migration, yerel bağlantı, rol ve parola reddi doğrulandı.");

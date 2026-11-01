@@ -228,6 +228,7 @@ async function grants() {
     dbUrl.pathname = `/${dbName}`;
     await withClient(dbUrl.toString(), async (admin) => {
       await admin.query("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE stores, store_config_versions TO cengiz_app");
+      await admin.query("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE auth_user, auth_session, auth_account, auth_verification, auth_two_factor, auth_rate_limit, staff_members, staff_invitations, staff_session_assurance, staff_reauth, staff_totp_uses TO cengiz_app");
       await admin.query("GRANT SELECT, INSERT ON TABLE audit_events TO cengiz_app");
       await admin.query("REVOKE UPDATE, DELETE ON TABLE audit_events FROM cengiz_app");
     });

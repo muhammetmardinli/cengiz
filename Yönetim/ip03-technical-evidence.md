@@ -2,6 +2,8 @@
 
 **Tarih:** 1 Kasım 2026. **Kapsam:** Yerel PostgreSQL 17.6 üzerinde küçük uygulanabilirlik denemeleri; üretim kimlik, stok, kupon, ödeme ve worker modülleri henüz kurulmadı. Kod ve komutlar `scripts/spikes`, para çekirdeği `packages/commerce` altındadır. Bu belge `arch.md` kararlarının IP-03 kanıt ekidir.
 
+**Sonraki sürüm notu:** IP-05'te Better Auth 1.6.33 güvenlik taraması sonrası 1.7.14'e yükseltildi; opsiyonel Svelte peer çakışması giderildi. Aşağıdaki 1.6.33 sonuçları IP-03 tarihsel kaydıdır. Güncel paket ailesi ve karar [IP-05 güvenlik kaydındadır](ip05-security.md); IP-03 denemeleri yeni sürümde de tekrar geçti.
+
 ## Kararlar ve değişme koşulları
 
 | Konu | IP-03 kararı ve gerekçesi | Maliyet, sınır ve yeniden açma koşulu |

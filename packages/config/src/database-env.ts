@@ -1,9 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parse } from "dotenv";
 import { z } from "zod";
-
-const localEnvPath = resolve(import.meta.dirname, "../../../.env.local");
+import { serverEnvironment } from "./server-env";
 
 const databaseUrl = z.string().url().refine((value) => {
   const url = new URL(value);
@@ -21,10 +17,7 @@ export type DatabaseTarget = "development" | "test";
 export type DatabaseRole = "application" | "migration";
 
 export function loadDatabaseUrls() {
-  const localValues = existsSync(localEnvPath)
-    ? parse(readFileSync(localEnvPath, "utf8"))
-    : {};
-  const parsed = databaseUrlsSchema.safeParse({ ...localValues, ...process.env });
+  const parsed = databaseUrlsSchema.safeParse(serverEnvironment());
   if (!parsed.success) {
     const names = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
     throw new Error(`Veritabanı ortam ayarları eksik veya geçersiz: ${names}`);

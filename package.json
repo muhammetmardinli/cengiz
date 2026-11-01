@@ -13,8 +13,8 @@
   "scripts": {
     "dev": "npm run dev -w @cengiz/web",
     "start": "npm run start -w @cengiz/web",
-    "lint": "npm run lint -w @cengiz/web && npm run lint -w @cengiz/config && npm run lint -w @cengiz/db && npm run lint -w @cengiz/commerce && eslint scripts/*.mjs scripts/db/*.mjs scripts/spikes/*.mjs scripts/spikes/*.ts",
-    "typecheck": "npm run typecheck -w @cengiz/web && npm run typecheck -w @cengiz/config && npm run typecheck -w @cengiz/db && npm run typecheck -w @cengiz/commerce && tsc -p scripts/spikes/tsconfig.json --noEmit",
+    "lint": "npm run lint -w @cengiz/web && npm run lint -w @cengiz/config && npm run lint -w @cengiz/db && npm run lint -w @cengiz/commerce && npm run lint -w @cengiz/auth && eslint scripts/*.mjs scripts/db/*.mjs scripts/spikes/*.mjs scripts/spikes/*.ts",
+    "typecheck": "npm run typecheck -w @cengiz/web && npm run typecheck -w @cengiz/config && npm run typecheck -w @cengiz/db && npm run typecheck -w @cengiz/commerce && npm run typecheck -w @cengiz/auth && tsc -p scripts/spikes/tsconfig.json --noEmit",
     "build": "npm run build -w @cengiz/web",
     "test": "npm run test -w @cengiz/commerce && node scripts/smoke-health.mjs",
     "env:check": "node scripts/check-env.mjs",
@@ -32,14 +32,22 @@
     "db:verify": "npm run verify -w @cengiz/db",
     "db:test": "npm run test:db -w @cengiz/db",
     "spike:ip03": "tsx --test scripts/spikes/ip03.test.ts",
-    "spike:media": "node scripts/spikes/media.mjs"
+    "spike:media": "node scripts/spikes/media.mjs",
+    "auth:init": "npm run db:init && node scripts/auth-env.mjs",
+    "auth:bootstrap": "npm run bootstrap -w @cengiz/auth --",
+    "auth:test": "npm run test -w @cengiz/auth",
+    "auth:status": "npm run status -w @cengiz/auth"
   },
   "devDependencies": {
-    "auth": "1.6.33",
-    "better-auth": "1.6.33",
+    "auth": "1.7.14",
+    "better-auth": "1.7.14",
     "eslint": "10.14.0",
     "pg-boss": "12.38.0",
     "sharp": "0.35.5",
     "typescript-eslint": "8.72.1"
+  },
+  "overrides": {
+    "@sveltejs/kit": "^2.0.0",
+    "@esbuild-kit/core-utils": { "esbuild": "0.28.2" }
   }
 }

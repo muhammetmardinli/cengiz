@@ -152,3 +152,40 @@ Yerel küme 17.6 ikilileriyle çalışır. Daha yeni 17.x yamasına geçiş, sis
 `better-auth@1.7.14` normal npm çözümlemesinde opsiyonel SvelteKit 3 / TypeScript 6 eş bağımlılığı yüzünden `ERESOLVE` verdi; `1.6.33` paketi ve resmî Drizzle adaptörü temiz kuruldu. İlk pg-boss çağrısında varsayılan export yerine adlandırılmış `PgBoss` export'u kullanıldı; Better Auth TOTP HTTP denemesinde `Origin` başlığı eklendi. Son tam denemeler geçti. Para tutarları `bigint` kuruş/string API ile, vergi ve oransal indirimler tam sayı aritmetiğiyle hesaplanır. Kısmi iade payı örneği geçmiştir; gerçek iade ledger'ı ve mükerrer iade engeli IP-22 kapsamındadır.
 
 Gerçek 10–20 ürün fotoğrafı, ödeme/kargo/e-posta sandbox erişimi ve hosting denemesi yoktur. Sentetik görsel ölçümü gerçek görüntülerin dosya boyutu veya kalite dağılımı olarak yorumlanmaz. Gerçek vergi sınıfları, kargo/kupon/iade politikası ve mali sınırlar işletme/uzman onayında açıktır; `roadmap.md` G1 veya yayın kapıları geçmiş sayılmaz.
+
+## IP-05 — Yönetici kimliği, MFA, yetki ve denetim
+
+| Alan | Sonuç |
+| --- | --- |
+| Kayıt tarihi | 1 Kasım 2026 (Europe/Istanbul) |
+| Durum | İncelemede — uygulama ve teknik testler geçti; ilk sahibin kişisel parola/MFA etkinleştirmesi bekleniyor |
+| Sürüm | Better Auth ve CLI/adapter ailesi **1.7.14**; mevcut Next 16.4.3, Drizzle 0.45.4, PG 17.6 |
+| Uygulama | `packages/auth`; `auth_*`, staff/davet/MFA güvencesi/reauth tabloları; maskeli audit; yerel `/yonetim/giris` |
+| Migration | `0001_short_calypso.sql` kimlik/staff/audit; `0002_past_norman_osborn.sql` kimlik zamanlarını timestamptz'ye geçirir; iki DB'de toplam üç migration |
+| Sahip kurulumu | Kullanıcının verdiği e-posta ve “master admin” adıyla bir yerel sahip daveti; `auth:status` son kontrolde aktif sahip 0, MFA 0, bekleyen davet 1 |
+| Gizli dosyalar | `.env.local`, `local-data/auth-mail` ve özel etkinleştirme HTML'i yalnız mevcut Windows kullanıcısı, SYSTEM ve yöneticilere açık; Git dışında |
+| Ayrıntı | [IP-05 güvenlik sözleşmesi](../Yönetim/ip05-security.md) |
+
+### Gerçek kontroller
+
+| Komut / kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd ci --no-audit --no-fund` | Güvenlik yamalı tek lockfile temiz kuruldu; 466 paket; force/legacy-peer-deps kullanılmadı |
+| `npm.cmd run check` | Ortam, web/config/db/commerce/auth lint ve tür kontrolü, üretim build, 6 para testi ve iki HTTP smoke testi geçti |
+| `npm.cmd run auth:test` | 12 alt güvenlik senaryosu geçti (TAP parent dahil 13/13); gerçek test DB ve uygulama rolü kullanıldı |
+| `npm.cmd run db:setup` / `db:verify` | Kimlik migration'ları iki DB'ye uygulandı, tekrar kurulum ve seed kayıtları korundu; journal uzunluğu üzerinden migration sayısı doğrulandı |
+| `npm.cmd run db:test` | IP-02 PG testleri 5/5 yeniden geçti |
+| `npm.cmd run spike:ip03` | Yükseltilen Better Auth ile IP-03'ün 6 alt senaryosu yeniden geçti |
+| Resmî `auth generate` karşılaştırması | Better Auth 1.7 varsayılan şeması ile önceki resmî şema arasında alan farkı yok; auth tablo adları ve timestamptz proje uyarlamasıdır |
+| `npm.cmd run db:generate` | esbuild override sonrası çalıştı; şema geçişleri üretildi ve incelendi |
+| Gerçek Next HTTP — geliştirme ve üretim | `/yonetim/giris` 200; `/api/admin/session` 401 ve `Cache-Control: no-store`; açık kayıt 404 |
+| Tarayıcı dosyaları gizli değer kontrolü | Üretimdeki 13 JS/CSS dosyasında gerçek yerel auth/PG sırları bulunmadı; değerler çıktıya yazılmadı |
+| `npm audit --omit=dev` | **0 bulgu** |
+| Tam `npm audit` | Yüksek/kritik 0; minimatch <11 kaynaklı geliştirme aracı zincirlerinde 15 orta düzey bildirim; uyumlu upstream güncellemesi açık |
+| Uygulama içi tarayıcı | Bağlantı kuruldu, kullanılabilir tarayıcı listesi boş; görsel/mobil/klavye etkileşim QA'sı çalıştırılmadı |
+
+Güvenlik senaryoları: anonim/açık kayıt/Origin reddi; dört rol ve ayrı maliyet/finans/iade/dışa aktarma/stok izinleri; tek kullanımlı ve mağazaya bağlı davet; parola sonrası MFA zorunluluğu ve oturum güvencesi; TOTP tekrarı; kurtarma kodunun tekrar ve eşzamanlı tüketimi; kişinin kendi oturumunu kapatması ve başka oturumu kapatamaması; komut içeriği/sürüm/süreye bağlı reauth; erişim kaldırıldığında bütün oturumların iptali; son sahip ve iki sahip yarışı; müşteri kimliğinin staff olmaması; hesap oran sınırı; tek kullanımlı parola kurtarma; audit maskeleme; PG saat dilimi değişince oturum anının korunması.
+
+IP-03'te seçilen Better Auth 1.6.33, bu paketin npm taramasında bildirilen güvenlik açıkları nedeniyle 1.7.14'e yükseltildi. Opsiyonel SvelteKit peer çözümü 2.x'e sınırlandı ve eski Drizzle araç zincirinin esbuild'i 0.28.2'ye yönlendirildi. Üretim bulguları kapandı; uyumsuz minimatch 11 major geçişi zorlanmadı. Kaynak ve sınırlar IP-05 güvenlik belgesindedir.
+
+İlk MFA kurulumunda önceki yalnız parola oturumlarının iptal edilmesi ve MFA güvencesi olmayan oturumun gizli anahtarı alamaması da test edildi. Gerçek alıcıya ileti gönderilmedi; davet/kurtarma mesajları yerel yakalayıcıyla sınandı. Üretim göndericisi/outbox IP-06'da, panel çerçevesi IP-07'de, ayrıntılı ekip ekranı IP-08'de. Kişisel parolayı ve fiziksel doğrulama uygulamasını kullanıcı kurmalıdır; hesap etkinleşmiş gibi raporlanmadı. Bu adım tamamlanınca `auth:status` ve gerçek giriş ile IP-05 durum kaydı kapatılabilir. Test web sunucuları durduruldu; kullanıcı `npm.cmd run dev` ile giriş ekranını açabilir. IP-04 sağlayıcı denemesi H01 erişimi bekler; bağımsız IP-06 hazırdır.

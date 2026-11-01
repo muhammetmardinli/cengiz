@@ -2,13 +2,13 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 0.5 — 1 Kasım 2026 |
-| Durum | Başlangıç mimarisi; IP-02/03 yerel teknik kanıt var, hosting, sağlayıcı ve üretim doğrulaması açık |
+| Sürüm / tarih | 0.6 — 1 Kasım 2026 |
+| Durum | IP-02/03 yerel temel ve IP-05 kimlik/izin teknik kanıtı var; kişisel sahip etkinleştirmesi, hosting ve gerçek sağlayıcı doğrulaması açık |
 | Kullanıcıdan doğrulananlar | Yaklaşık 15.000 TL kurulum; altyapı+bakım dahil aylık 1.500 TL hedef, 2.000 TL üst sınır; e-posta doğrulama ve hedeflenen Google girişi; telefon OTP yok; V1 Türkiye; müşteriye KDV dahil fiyat; ürün indirimi ve sepet kuponu birleşmez |
 | Üst belgeler | [intent.md](intent.md), [roadmap.md](roadmap.md) |
 | Tasarım | Yönetici paneli için `design.md` hazır; müşteri mağazası tasarımı IP-26'da hazırlanacak |
 | Bu dosyanın sonucu | Teknoloji, kurulum, veri, güvenlik, maliyet ve yayın yaklaşımı; [IP-03 teknik kanıtı](ip03-technical-evidence.md) |
-| Yapılmayanlar | Sunucu/hizmet satın alma, sağlayıcı sözleşmesi, gerçek ödeme/worker/kimlik ürün akışı ve canlı dağıtım |
+| Yapılmayanlar | Sunucu/hizmet satın alma, sağlayıcı sözleşmesi, gerçek ödeme/worker, üretim e-posta teslimi ve canlı dağıtım |
 
 ## 1. Güncel yaklaşım ve barındırma kararı
 
@@ -31,7 +31,7 @@ Yerel VPS/VDS üzerinde kendi PostgreSQL kurulumumuz alternatif olarak korunur. 
 | Veritabanı | Yönetilen PostgreSQL öncelikli; sağlayıcının destekli sürümü doğrulanacak, 17/18 tercih | İlişkiler, kısıtlar, transaction ve raporlama; sürüm/uzantı yetkileri teknik kapı |
 | Veri erişimi | Drizzle ORM + node-postgres; gerektiğinde parametreli SQL | Şema/geçişler ve transaction sınırlarının açık olması [A03] |
 | Doğrulama | Paylaşılan, sürümlü Zod şemaları | API, form, CSV ve işletme ayarlarında tutarlı girdi denetimi |
-| Kimlik | Uygulama içinde Better Auth; verisi kendi PostgreSQL'imizde | E-posta doğrulama, hedeflenen Google OAuth ve yönetici TOTP MFA; telefon OTP yok [A05, A32] |
+| Kimlik | Better Auth 1.7.14 + Drizzle/PG; IP-05 staff/oturum/MFA/yeniden doğrulama uygulandı | Yerel teknik testler geçti; kullanıcı sahip etkinleştirmesi, gerçek e-posta ve müşteri Google akışı açık; telefon OTP yok. [IP-05 kaydı](ip05-security.md) |
 | İşler | PostgreSQL outbox + pg-boss + ayrı Node worker | Kalıcı iş ve tekrar yönetimi; Drizzle transaction adaptörüyle tutarlı yazma [A20] |
 | Hosting | Türkiye odaklı, TL fiyatlı yönetilen platform araştırması; henüz kesin firma seçilmedi | Ucuz Node+PG paketi: web/worker, PG yetkileri, yedek ve yenileme doğrulanacak [A29, A30] |
 | VPS alternatifi | Türkiye lokasyonunda, Docker destekli 8 GB sınıfı kiralık VDS adayı | Fiziksel cihaz gerekmez; destek kapsamı ve Docker/KVM uyumu doğrulanmadan alınmaz |

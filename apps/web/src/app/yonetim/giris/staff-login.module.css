@@ -1,0 +1,28 @@
+.page { min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; background: #f5f7fa; }
+.card { width: min(100%, 400px); padding: 32px; border: 1px solid #dce3ec; border-radius: 16px; background: white; box-shadow: 0 12px 32px #17243b08; }
+.brand { display: flex; align-items: center; gap: 10px; color: #245987; font-size: 22px; font-weight: 800; text-decoration: none; margin-bottom: 40px; }
+.brand span { font-size: 15px; color: #17243b; font-weight: 700; }
+.eyebrow { color: #536c86; letter-spacing: .12em; font-size: 10px; font-weight: 700; margin: 0 0 10px; }
+.card h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.025em; }
+.card h2 { font-size: 16px; margin-top: 28px; }
+.card p { font-size: 14px; line-height: 1.6; color: #506078; }
+.card form { display: grid; gap: 18px; margin-top: 26px; }
+.card label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; color: #263953; }
+.card input { width: 100%; height: 44px; padding: 10px 12px; border: 1px solid #bac8d7; border-radius: 7px; color: #17243b; font: inherit; background: white; }
+.card input:focus-visible, .card button:focus-visible, .brand:focus-visible { outline: 3px solid #89bdf2; outline-offset: 3px; }
+.card small { color: #63738a; font-weight: 400; line-height: 1.5; font-size: 12px; }
+.primary { width: 100%; min-height: 44px; border: 0; border-radius: 7px; padding: 12px 14px; color: white; background: #245987; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.primary:hover { background: #1b466d; }
+.primary:disabled, .link:disabled { opacity: .6; cursor: wait; }
+.link { background: none; border: none; padding: 12px 0; color: #245987; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.error { background: #fff0ee; border: 1px solid #f3c0b8; border-radius: 7px; padding: 12px; color: #9c3021 !important; }
+.notice { padding: 12px; border: 1px solid #cee1ed; border-radius: 7px; background: #f2f8fc; color: #245987 !important; }
+.secret { padding: 12px; background: #f5f7fa; border-radius: 7px; }
+.secret p { margin: 0 0 10px; }
+.secret code { display: block; overflow-wrap: anywhere; font-size: 15px; line-height: 1.7; user-select: all; }
+.codes { padding: 16px; background: #f5f7fa; line-height: 1.8; white-space: pre-wrap; user-select: all; }
+.sessions { list-style: none; padding: 0; margin: 0 0 20px; }
+.sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #e1e7ed; padding: 12px 0; font-size: 13px; }
+.sessions small { display: block; margin-top: 4px; }
+.card footer { color: #718198; font-size: 11px; margin-top: 30px; text-align: center; }
+@media (max-width: 420px) { .page { padding: 16px; } .card { padding: 24px; } }
