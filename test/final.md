@@ -124,3 +124,31 @@ Git deposu sandbox hesabıyla oluştuğundan Windows kullanıcı hesabı sahipli
 İlk `db:init` denemesinde Windows'ta alt süreçten devralınan çıktı borusu komutun bitmesini geciktirdi; `pg_ctl` başlatma/durdurma çağrıları düzeltildi ve tekrar sınandı. İlk doğrulama denemesinde PostgreSQL IP gösterimi `127.0.0.1/32` döndüğü için adres karşılaştırması düzeltildi; son `db:verify` geçti. Dosyaların ilk Windows ACL'leri proje dizininden geniş izinler devralıyordu; mevcut kurulum daraltıldı ve `db:init` bu izinleri otomatik uygular hale getirildi.
 
 Yerel küme 17.6 ikilileriyle çalışır. Daha yeni 17.x yamasına geçiş, sistemdeki mevcut PostgreSQL kurulumuna ve olası verisine müdahale gerektirdiği için bu pakette yapılmadı. Uzak Git deposu bağlı olmadığı için CI çalışması yereldeki `check` kanıtıyla sınırlıdır; CI henüz gerçek PostgreSQL testi çalıştırmaz. Canlı veritabanı, gerçek müşteri verisi, ürün, sipariş ve ödeme bu paketin kapsamı dışındadır.
+
+## IP-03 — Kritik teknik denemeler ve ticari hesap sözleşmeleri
+
+| Alan | Sonuç |
+| --- | --- |
+| Kayıt tarihi | 1 Kasım 2026 (Europe/Istanbul) |
+| Durum | Doğrulandı; IP-04 gerçek hosting denemesi H01 erişimi bekliyor, bağımsız IP-05 hazır |
+| Ortam | Node 24.19.0, npm 11.17.0, PostgreSQL 17.6; test DB `cengiz_test` |
+| Denenen sürümler | Better Auth / `auth` CLI 1.6.33, Drizzle ORM 0.45.4, node-postgres 8.23.1, pg-boss 12.38.0, sharp 0.35.5 |
+| Kullanıcı kararı | İlk mağazada müşteriye KDV dahil fiyat; ürün indirimi ve sepet kuponu birleşmez |
+| Ayrıntı | [IP-03 teknik ve para kararı](../Yönetim/ip03-technical-evidence.md) |
+
+### Gerçek kontroller
+
+| Komut / kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd ci --no-audit --no-fund` | Temiz lockfile kurulumu başarılı; 473 paket |
+| `npm.cmd run check` | Ortam, lint, bütün TypeScript çalışma alanları, Next üretim build, 6 para testi ve iki HTTP smoke testi geçti |
+| `npm.cmd run spike:ip03` | 6 alt deneme geçti: Better Auth/Drizzle/PG TOTP, stok 1/20, kupon 1/20 ve hak geri açma, 20 tekrarlı olayda tek etki, Drizzle transaction içi pg-boss iş commit/rollback, transactional worker ilk hata/tekrar |
+| `npm.cmd run db:test` | IP-02 gerçek PG testleri 5/5 yeniden geçti |
+| `npm.cmd run db:verify` | Geliştirme/test ayrımı ve migration/seed kayıtları korundu |
+| `npm.cmd run spike:media` | 10 sentetik 2400×1600 kaynak; 3 WebP boyutu; toplam kaynak 29.767.637 byte, türev 4.606.322 byte, 4.017 ms duvar, 3.703 ms CPU, 139 MB tepe RSS |
+| Geçici şema temizliği | Deneme sonu `pg_namespace` içinde `ip03_%` sayısı sıfır olarak testte doğrulandı |
+| Saat sınırı | `2025-12-31T22:30:00.000Z`, `Europe/Istanbul` için `1.01.2026 01:30` |
+
+`better-auth@1.7.14` normal npm çözümlemesinde opsiyonel SvelteKit 3 / TypeScript 6 eş bağımlılığı yüzünden `ERESOLVE` verdi; `1.6.33` paketi ve resmî Drizzle adaptörü temiz kuruldu. İlk pg-boss çağrısında varsayılan export yerine adlandırılmış `PgBoss` export'u kullanıldı; Better Auth TOTP HTTP denemesinde `Origin` başlığı eklendi. Son tam denemeler geçti. Para tutarları `bigint` kuruş/string API ile, vergi ve oransal indirimler tam sayı aritmetiğiyle hesaplanır. Kısmi iade payı örneği geçmiştir; gerçek iade ledger'ı ve mükerrer iade engeli IP-22 kapsamındadır.
+
+Gerçek 10–20 ürün fotoğrafı, ödeme/kargo/e-posta sandbox erişimi ve hosting denemesi yoktur. Sentetik görsel ölçümü gerçek görüntülerin dosya boyutu veya kalite dağılımı olarak yorumlanmaz. Gerçek vergi sınıfları, kargo/kupon/iade politikası ve mali sınırlar işletme/uzman onayında açıktır; `roadmap.md` G1 veya yayın kapıları geçmiş sayılmaz.

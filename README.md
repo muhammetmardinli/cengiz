@@ -1,6 +1,6 @@
 # Yeniden kullanılabilir e-ticaret altyapısı
 
-Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01 uygulama iskeleti ve IP-02 yerel veritabanı temeli hazırdır; ürün, sipariş, ödeme ve yönetici işlevleri henüz uygulanmadı. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
+Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01 uygulama iskeleti, IP-02 yerel veritabanı temeli ve IP-03 teknik denemeleri hazırdır; ürün, sipariş, ödeme ve yönetici işlevleri henüz uygulanmadı. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
 
 ## Gereksinimler
 
@@ -66,7 +66,14 @@ npm.cmd run build
 npm.cmd run test
 ```
 
-`test` üretim build'ini başlatıp ana sayfa ve `/api/health` uçlarını HTTP üzerinden doğrular; önce `build` çalışmalıdır. Tek komutla bütün kontroller için `npm.cmd run check` kullanılır. Sonuçlar [test kaydında](test/final.md) tutulur.
+`test`, para çekirdeğinin birim testlerini ve üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. Gerçek PostgreSQL gerektiren denemeler ayrı yürütülür:
+
+```powershell
+npm.cmd run spike:ip03
+npm.cmd run spike:media
+```
+
+`spike:ip03`, test veritabanında geçici şemalar açar ve sonunda siler. Better Auth/Drizzle/TOTP, 20'li stok ve kupon yarışları, pg-boss transaction ve worker tekrarını sınar. `spike:media` 10 **sentetik** görseli bellekte dönüştürür; gerçek ürün fotoğrafı ölçümü değildir. IP-03 para/zaman kararları, elle örnekler ve açık ticari girdiler [teknik kanıtta](Yönetim/ip03-technical-evidence.md); komut sonuçları [test kaydında](test/final.md) tutulur.
 
 ## Depo düzeni
 
@@ -74,7 +81,7 @@ npm.cmd run test
 | --- | --- |
 | `apps/web` | Next.js App Router web uygulaması ve HTTP uçları |
 | `apps/worker` | IP-06'da eklenecek kalıcı arka plan işleri |
-| `packages/commerce` | Ticaret kuralları |
+| `packages/commerce` | İlk kesin para, vergi, indirim dağılımı ve iade payı çekirdeği; diğer ticaret kuralları sonraki paketlerde |
 | `packages/db` | PostgreSQL şema, erişim, migration, seed ve gerçek DB testleri |
 | `packages/contracts` | Veri ve API sözleşmeleri |
 | `packages/integrations` | Harici sağlayıcı adaptörleri |

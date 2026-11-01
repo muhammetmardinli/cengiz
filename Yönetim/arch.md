@@ -2,13 +2,13 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 0.4 — 30 Ekim 2026 |
-| Durum | Kullanıcının bütçe ve pazar yanıtlarına göre hazırlanmış başlangıç mimarisi; uygulama ve üretim doğrulaması bekliyor |
-| Kullanıcıdan doğrulananlar | Yaklaşık 15.000 TL kurulum; altyapı+bakım dahil aylık 1.500 TL hedef, 2.000 TL üst sınır; e-posta doğrulama ve hedeflenen Google girişi; telefon OTP yok; V1 Türkiye |
+| Sürüm / tarih | 0.5 — 1 Kasım 2026 |
+| Durum | Başlangıç mimarisi; IP-02/03 yerel teknik kanıt var, hosting, sağlayıcı ve üretim doğrulaması açık |
+| Kullanıcıdan doğrulananlar | Yaklaşık 15.000 TL kurulum; altyapı+bakım dahil aylık 1.500 TL hedef, 2.000 TL üst sınır; e-posta doğrulama ve hedeflenen Google girişi; telefon OTP yok; V1 Türkiye; müşteriye KDV dahil fiyat; ürün indirimi ve sepet kuponu birleşmez |
 | Üst belgeler | [intent.md](intent.md), [roadmap.md](roadmap.md) |
 | Tasarım | Yönetici paneli için `design.md` hazır; müşteri mağazası tasarımı IP-26'da hazırlanacak |
-| Bu dosyanın sonucu | Teknoloji, kurulum, veri, güvenlik, maliyet ve yayın yaklaşımı seçimi |
-| Yapılmayanlar | Sunucu/hizmet satın alma, kod uygulama, sağlayıcı sözleşmesi, test çalıştırma veya canlı dağıtım |
+| Bu dosyanın sonucu | Teknoloji, kurulum, veri, güvenlik, maliyet ve yayın yaklaşımı; [IP-03 teknik kanıtı](ip03-technical-evidence.md) |
+| Yapılmayanlar | Sunucu/hizmet satın alma, sağlayıcı sözleşmesi, gerçek ödeme/worker/kimlik ürün akışı ve canlı dağıtım |
 
 ## 1. Güncel yaklaşım ve barındırma kararı
 
@@ -55,7 +55,7 @@ Kesin paket/patch sürümleri ve container digest'leri geliştirme başlangıcı
 | Django + PostgreSQL | Kullanıcının Python bilgisi ve olgun sunucu araçları | React tabanlı mağaza/admin ile aynı dili paylaşmak ve bir backend işletmek için TypeScript seçildi; Django'nun yetersiz olduğu iddia edilmez |
 | Açık kaynak ticaret çekirdeği | Bazı ticaret işlevlerini hazır sunabilir | Kapsam/lisans/uyarlama incelemesi yapılmadan ücretsiz ve bütün rolleri hazır kabul edilemez. Seçilen plan özelleştirilmiş uygulama geliştirmesidir; bunun geliştirme maliyeti hosting hesabına dahil değildir |
 
-Bu karşılaştırma satın alma ve mimari tercihidir; adaylarda eşdeğer yük testi yapılmış değildir. roadmap F03'teki stok/kupon/ödeme/sorgu denemeleri henüz tamamlanmadı. Sonuçlar başarısızsa karar yeniden açılır. PostgreSQL kullanan iki barındırma modelinin maliyetleri yanında Firestore sorgu prototipi de karar kanıtı için karşılaştırılabilir; üretimde iki veritabanı birlikte çalıştırılmaz.
+Bu karşılaştırma satın alma ve mimari tercihidir; adaylarda eşdeğer yük testi yapılmış değildir. IP-03'te yerel PG üzerinde stok/kupon yarışı, tekrarlı DB etkisi ve worker transaction denemeleri geçti; gerçek ödeme sağlayıcısı ve katalog sorgu bütçesi hâlâ açık. [Ayrıntılı kanıt](ip03-technical-evidence.md). PostgreSQL kullanan iki barındırma modelinin maliyetleri yanında Firestore sorgu prototipi de karar kanıtı için karşılaştırılabilir; üretimde iki veritabanı birlikte çalıştırılmaz.
 
 ## 2. Dağıtım topolojisi ve güven sınırları
 
@@ -399,6 +399,8 @@ Dağıtım akışı:
 | ARCH-G08 | Kabul edilen yükte API/katalog/worker gecikmesi, bellek/disk, hata ve gerçek gider ölçümü |
 | ARCH-G09 | İşletme/uzman metinleri, sağlayıcı hesap izinleri, veri aktarımı ve bakım sorumlusunun hazır olması |
 
+IP-03 yerel teknik kanıtı ARCH-G02'deki **stok 1/20 ve kupon 1/20 alt sorularını**, ARCH-G04'teki **transaction rollback/worker tekrar alt sorusunu** sınadı. Gerçekçi katalog, sağlayıcı bildirimi, worker ölümü ve hizmet kurtarma kanıtları açık kaldığı için kapıların bütünü geçilmiş sayılmaz. Ölçüm ve sınırlar [IP-03 belgesindedir](ip03-technical-evidence.md).
+
 Başlangıç performans denemesi: 500 ürün/2.500 kaynak görsel ve büyüme için 1.000 ürün/5.000 kaynak görsel; örnek varyant dağılımı ayrıca belirtilir. Sipariş/ziyaretçi hacmi kullanıcıdan alınmadı. Önceki 50 eşzamanlı gezinen kullanıcı, 20 son stok talebi ve 50.000 sentetik tarihsel sipariş yalnız önerilen yük verileridir; iş hacmi taahhüdü değildir. Görsel işi devam ederken katalog/checkout ve dış restore de ölçülür. Katalog API p95 ≤500 ms, dış sağlayıcı hariç checkout p95 ≤1 saniye ve beklenmeyen 5xx <%1 önceki önerilen test bütçesi olarak kalır. Süre/istek karışımı F03'te sabitlenir; henüz çalıştırılmadı. Kritik finansal testte tek hata bile başarısızlıktır.
 
 ### 12.2 Sonradan alınacak işletme girdileri
@@ -410,7 +412,7 @@ Başlangıç performans denemesi: 500 ürün/2.500 kaynak görsel ve büyüme i�
 | PayTR veya alternatif sağlayıcının hesap onayı ve yetenekleri | Müşteri sözleşmesi gerektirir | Gerçek ödeme entegrasyonu ve canlı öncesi |
 | Uluslararası taşıyıcı, ücret ve gümrük/vergi yaklaşımı | İşletme anlaşmasına bağlı | Yabancı pazarın açılmasından önce |
 | E-posta sağlayıcısı, Google OAuth uygulaması ve kotalar | Toplam aylık hizmet içinde; telefon OTP yok | Üyelik/işlemsel ileti testinden önce |
-| Kesin vergi/indirim/iade politikaları | Mimari örnekler var; ticari doğrulama gerekli | Finansal motor kabulünden önce |
+| Kesin vergi/indirim/iade politikaları | Müşteriye KDV dahil fiyat ve ürün indirimi+kuponun birleşmemesi doğrulandı; oran/sınıf, kargo ve iade politikası açık | Finansal motor kabulünden önce |
 | Operatör ve bakım/olay müdahale koşulları | Kullanıcı bu sorumluluğu henüz bir kişiye atamadı | Canlı öncesi |
 
 Bu açık girdiler teknik öneri hazırlamayı durdurmaz. İlgili özellik doğrulanmadan etkinleştirilmez; Türkiye dışı açılış kullanıcının son tercihiyle sonraki sürüme alınmıştır. Güvenlik veya maliyet denemeleri geçmediyse mimari dosyanın yazılmış olması yayına hazır olma anlamına gelmez.

@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 1.1 — 1 Kasım 2026 |
+| Sürüm / tarih | 1.2 — 1 Kasım 2026 |
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
 | Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00–IP-02 doğrulandı; sıradaki IP-03 hazır |
-| Uygulama durumu | Yerel ortam, Git deposu, Next.js/TypeScript ve PostgreSQL veri temeli doğrulandı; ticaret modülleri henüz uygulanmadı |
+| Şu anki iş | IP-00–IP-03 doğrulandı; IP-04 hosting deneme erişimi H01 bekliyor, bağımsız IP-05 hazır |
+| Uygulama durumu | Yerel web/DB temeli, para hesap çekirdeği ve IP-03 teknik denemeleri doğrulandı; ticaret modüllerinin işlevsel akışları henüz uygulanmadı |
 | Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
 | Yürütme kaydı | Bu dosyanın paket durum tablosu ve proje kökündeki [test/final.md](../test/final.md) |
@@ -66,9 +66,9 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | IP-00 | Yerel bilgisayar ve araçlar | — | F03 | Doğrulandı |
 | IP-01 | Git, uygulama iskeleti ve kalite komutları | IP-00 | F04 | Doğrulandı |
 | IP-02 | Yerel PostgreSQL, migration ve veri temeli | IP-01 | F03/F04 | Doğrulandı |
-| IP-03 | Kritik teknik denemeler ve ticari hesap sözleşmeleri | IP-02 | F03 | Hazır |
-| IP-04 | Hosting adayında erken uyumluluk denemesi | IP-03 | F03 | Planlandı |
-| IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | Planlandı |
+| IP-03 | Kritik teknik denemeler ve ticari hesap sözleşmeleri | IP-02 | F03 | Doğrulandı |
+| IP-04 | Hosting adayında erken uyumluluk denemesi | IP-03 | F03 | Engelli — H01 deneme erişimi bekleniyor |
+| IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | Hazır |
 | IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Planlandı |
 | IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | Planlandı |
 | IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Planlandı |

@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm | 1.4 |
-| Tarih | 31 Ekim 2026 |
+| Sürüm | 1.5 |
+| Tarih | 1 Kasım 2026 |
 | Gereksinim temeli | [intent.md](intent.md), sürüm 1.4 |
-| Durum | Plan hazır; uygulama, sağlayıcı bağlantısı veya canlı satış henüz yapılmadı |
-| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.4 ve yönetici paneli [design.md](design.md) |
-| Güncel çalışma sırası | [work-packages.md](work-packages.md) içinde IP-00–IP-02 doğrulandı, IP-03 hazır; yönetici tasarımı hazır, müşteri mağazası tasarımı IP-26'da tamamlanacak |
+| Durum | Plan ve IP-00–IP-03 yerel teknik temel doğrulandı; sağlayıcı bağlantısı ve canlı satış henüz yapılmadı |
+| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.5, [IP-03 kanıtı](ip03-technical-evidence.md) ve yönetici paneli [design.md](design.md) |
+| Güncel çalışma sırası | [work-packages.md](work-packages.md) içinde IP-00–IP-03 doğrulandı; IP-04 hosting deneme erişimi bekliyor, bağımsız IP-05 hazır; müşteri mağazası tasarımı IP-26'da tamamlanacak |
 | Doğrulanmış girdiler | Önceki bütçe ≤$30/ay; yeni karşılaştırmalar TL; JS/TS/React ve Python; V1 Türkiye öncelikli, yurt dışı ertelenebilir |
 | Kesinleşmemiş alanlar | Yerel yönetilen hosting/DB, KDV dahil TL toplam ve kaynaklar, sağlayıcı hesapları, takvim/bakım; yabancı pazar V1 koşulu değil |
 
@@ -446,9 +446,9 @@ Bakım döngüsü; güvenlik/bağımlılık güncellemeleri, sağlayıcı API de
 | D07 | Ödeme sağlayıcısı, tahsilat yöntemi, taksit/iade/mutabakat | İŞL + GEL + SAĞ | G1; üretim hesabı G4 | Açık; PayTR aday |
 | D08 | Taşıyıcı/entegratör, tarife, etiket/takip ve manuel dış süreç sınırı | İŞL + GEL + SAĞ | G1; erişim G3 | Açık |
 | D09 | Vergi/fatura/e-belge, hukuki metin, kayıt/aktarım/saklama gerekleri | İŞL + UZM + GEL | G1 plan; G4 son doğrulama | Açık |
-| D10 | Stok/kupon rezervasyonu, süreler ve geç ödeme çözümü | GEL + İŞL | G1 | Açık |
-| D11 | Kampanya birleşmesi, yeni müşteri tanımı, kargo eşiği ve iade etkisi | ÜS + İŞL + GEL | G1 | Açık |
-| D12 | Finansal hesap/yuvarlama, tarih ve rapor sözlükleri | GEL + UZM + İŞL | G1 temel; G3 rapor kabulü | Açık |
+| D10 | Stok/kupon rezervasyonu, süreler ve geç ödeme çözümü | GEL + İŞL | G1 | IP-03 koşullu PG güncelleme yarışı geçti; süre/geç ödeme politikası açık |
+| D11 | Kampanya birleşmesi, yeni müşteri tanımı, kargo eşiği ve iade etkisi | ÜS + İŞL + GEL | G1 | Ürün indirimi + sepet kuponu birleşmeyecek; diğer koşullar açık |
+| D12 | Finansal hesap/yuvarlama, tarih ve rapor sözlükleri | GEL + UZM + İŞL | G1 temel; G3 rapor kabulü | IP-03 küçük birim/dağıtım ve KDV dahil gösterim örnekleri geçti; vergi/iade ticari kabulü açık |
 | D13 | E-posta doğrulama, kurtarma ve istismar limitleri | GEL + İŞL | G1 | E-posta doğrulaması V1; telefon OTP'si V1 dışında, ayrıntılı süre/limit kararı açık |
 | D14 | Olay listesi, izin, rapor, özet güncelliği ve dış analitik bağlantıları | ÜS + GEL + UZM | G1 plan; G3 tamam | Açık |
 | D15 | Trafik/yük bütçesi, aylık gider sınırı, RPO/RTO ve işletme desteği | ÜS + İŞL + GEL | G1 | Önceki $30 tavanı referans; yeni TL toplam/KDV/yenileme ve kesin TL limit doğrulanacak; RPO/RTO denemeleri bekliyor |
@@ -531,8 +531,8 @@ Kapsam değişince intent.md ve roadmap.md birlikte güncellenir; design.md/arch
 
 ## 21. Bu teslimin durumu ve sıradaki iş
 
-Tamamlanan: intent/roadmap 1.4, arch.md 0.4 ve yönetici paneli design.md 0.1 hazırlandı. Türkiye/Türkçe/TRY, e-posta doğrulaması ve telefon OTP'sinin ilk sürüm dışında tutulması kaydedildi. Hosting firması henüz kesinleştirilmedi.
+Tamamlanan: kapsam ve yönetici tasarım belgeleri; IP-00–IP-03 yerel temel ve teknik denemeler. Türkiye/Türkçe/TRY, e-posta doğrulaması, telefon OTP'sinin ilk sürüm dışında tutulması, müşteriye KDV dahil fiyat ve ürün indirimi+sepet kuponunun birleşmemesi kaydedildi. Hosting firması henüz kesinleştirilmedi.
 
-Henüz yapılmayan: Hesap/ücretli deneme/satın alma, firma destek teyidi, uygulama, hizmet/kapasite/yedek testleri veya canlı dağıtım. Raporlanan fiyatlar ürün sayfası verileridir; performans ve hizmet kalitesi testi değildir.
+Henüz yapılmayan: Gerçek sağlayıcı hesabı/ücretli deneme/satın alma, firma destek teyidi, tamamlanmış ticaret akışları, hizmet/kapasite/yedek testleri veya canlı dağıtım. Raporlanan fiyatlar ürün sayfası verileridir; performans ve hizmet kalitesi testi değildir.
 
-Sıradaki somut geliştirme işi `work-packages.md` sırasıyla yerel ortamı doğrulamak ve uygulama iskeletini kurmaktır. TL fiyatlı yönetilen hostingin web/worker, DB, yedek ve toplam maliyet doğrulaması IP-04'te açık kalır. Müşteri mağazası tasarımı IP-26'da hazırlanır.
+Sıradaki sıralı iş IP-04 hosting denemesidir; H01 sağlayıcı deneme erişimi gelene kadar gerçek hizmet testi engellidir. Bağımsız IP-05 yönetici kimliği çalışması yerelde başlayabilir. IP-03 kanıtları [ayrı kayıtta](ip03-technical-evidence.md); müşteri mağazası tasarımı IP-26'da hazırlanır.

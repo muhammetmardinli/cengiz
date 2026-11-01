@@ -2,5 +2,17 @@
   "name": "@cengiz/commerce",
   "version": "0.1.0",
   "private": true,
-  "description": "Katalog, fiyat, stok, sipariş, ödeme ve iade iş kuralları sınırı."
+  "description": "Katalog, fiyat, stok, sipariş, ödeme ve iade iş kuralları sınırı.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
 }
