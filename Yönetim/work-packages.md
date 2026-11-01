@@ -6,7 +6,7 @@
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
 | Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00–IP-03 doğrulandı; IP-04 H01 erişimi bekliyor; IP-05 teknik kontrolleri geçti, ilk sahibin parola/MFA etkinleştirmesi için İncelemede; bağımsız IP-06 hazır |
+| Şu anki iş | IP-00–IP-03 doğrulandı; IP-04 H01 erişimi bekliyor; ilk sahip parolasını oluşturdu, IP-05 MFA kurulumu için İncelemede; bağımsız IP-06 hazır |
 | Uygulama durumu | Yerel web/DB, para çekirdeği ve yönetici kimlik/izin akışları uygulandı; ticaret/panel modülleri henüz uygulanmadı |
 | Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
@@ -68,7 +68,7 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | IP-02 | Yerel PostgreSQL, migration ve veri temeli | IP-01 | F03/F04 | Doğrulandı |
 | IP-03 | Kritik teknik denemeler ve ticari hesap sözleşmeleri | IP-02 | F03 | Doğrulandı |
 | IP-04 | Hosting adayında erken uyumluluk denemesi | IP-03 | F03 | Engelli — H01 deneme erişimi bekleniyor |
-| IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | İncelemede — teknik testler geçti; ilk sahip etkinleştirmesi bekleniyor |
+| IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | İncelemede — sahip hesabı etkinleşti; MFA kurulumu bekleniyor |
 | IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Hazır |
 | IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | Planlandı |
 | IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Planlandı |

@@ -3,7 +3,7 @@
 | Alan | Değer |
 | --- | --- |
 | Sürüm / tarih | 0.6 — 1 Kasım 2026 |
-| Durum | IP-02/03 yerel temel ve IP-05 kimlik/izin teknik kanıtı var; kişisel sahip etkinleştirmesi, hosting ve gerçek sağlayıcı doğrulaması açık |
+| Durum | IP-02/03 temel ve IP-05 kimlik/izin teknik kanıtı var; ilk sahip etkinleşti, kişisel MFA kurulumu ile hosting/sağlayıcı doğrulaması açık |
 | Kullanıcıdan doğrulananlar | Yaklaşık 15.000 TL kurulum; altyapı+bakım dahil aylık 1.500 TL hedef, 2.000 TL üst sınır; e-posta doğrulama ve hedeflenen Google girişi; telefon OTP yok; V1 Türkiye; müşteriye KDV dahil fiyat; ürün indirimi ve sepet kuponu birleşmez |
 | Üst belgeler | [intent.md](intent.md), [roadmap.md](roadmap.md) |
 | Tasarım | Yönetici paneli için `design.md` hazır; müşteri mağazası tasarımı IP-26'da hazırlanacak |

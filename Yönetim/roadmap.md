@@ -5,9 +5,9 @@
 | Sürüm | 1.6 |
 | Tarih | 1 Kasım 2026 |
 | Gereksinim temeli | [intent.md](intent.md), sürüm 1.4 |
-| Durum | IP-00–IP-03 doğrulandı; IP-05 kimlik/izin teknik testleri geçti, kişisel sahip etkinleştirmesi açık; sağlayıcı ve canlı satış henüz yapılmadı |
+| Durum | IP-00–IP-03 doğrulandı; IP-05 kimlik/izin testleri geçti ve ilk sahip parolasını oluşturdu; kişisel MFA kurulumu açık; sağlayıcı ve canlı satış henüz yapılmadı |
 | Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.6, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md) ve yönetici paneli [design.md](design.md) |
-| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-05 ilk sahip etkinleştirmesi için İncelemede, bağımsız IP-06 hazır; müşteri mağazası tasarımı IP-26'da tamamlanacak |
+| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-05 ilk sahip MFA kurulumu için İncelemede, bağımsız IP-06 hazır; müşteri mağazası tasarımı IP-26'da tamamlanacak |
 | Doğrulanmış girdiler | Önceki bütçe ≤$30/ay; yeni karşılaştırmalar TL; JS/TS/React ve Python; V1 Türkiye öncelikli, yurt dışı ertelenebilir |
 | Kesinleşmemiş alanlar | Yerel yönetilen hosting/DB, KDV dahil TL toplam ve kaynaklar, sağlayıcı hesapları, takvim/bakım; yabancı pazar V1 koşulu değil |
 
@@ -535,4 +535,4 @@ Tamamlanan: kapsam ve yönetici tasarım belgeleri; IP-00–IP-03 yerel temel ve
 
 Henüz yapılmayan: Gerçek sağlayıcı hesabı/ücretli deneme/satın alma, firma destek teyidi, tamamlanmış ticaret akışları, hizmet/kapasite/yedek testleri veya canlı dağıtım. Raporlanan fiyatlar ürün sayfası verileridir; performans ve hizmet kalitesi testi değildir.
 
-Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 yönetici kimliği uygulandı ve teknik kontrolleri geçti; kullanıcının kendi parolasını ve doğrulama uygulamasını ilk sahip davetinden etkinleştirmesi açık adım. Bağımsız IP-06 worker/outbox çalışması hazır. IP-03 ve IP-05 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.
+Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 yönetici kimliği uygulandı, teknik kontrolleri geçti ve kullanıcı ilk sahip parolasını oluşturdu; doğrulama uygulamasını kurması açık adım. Bağımsız IP-06 worker/outbox çalışması hazır. IP-03 ve IP-05 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.
