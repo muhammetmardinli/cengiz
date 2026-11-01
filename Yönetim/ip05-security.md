@@ -39,7 +39,7 @@ npm.cmd run auth:test
 npm.cmd run dev
 ```
 
-`auth:init` rastgele sunucu sırrını Git dışındaki, Windows erişimi daraltılmış `.env.local` içinde oluşturur. Çalışma zamanı `STORE_CODE` ile tek mağazaya bağlanır. Yerel gönderici `local-data/auth-mail` altına mesaj yakalar; gerçek alıcıya ileti göndermez. Yerel yakalayıcıyla uzak alan adında çalışma reddedilir. Gerçek gönderici/outbox IP-06'da bağlanacaktır; üretim e-posta teslimi henüz doğrulanmadı. İlk sahip daveti kullanıcı tarafından verilen kimlikle hazırlandı; kişisel parola ve doğrulama uygulamasının kurulması kullanıcı adımıdır. `local-data/owner-activation.html` yalnız bu bilgisayardaki gizli bağlantı kısayoludur ve Git'e girmez.
+`auth:init` rastgele sunucu sırrını Git dışındaki, Windows erişimi daraltılmış `.env.local` içinde oluşturur. Çalışma zamanı `STORE_CODE` ile tek mağazaya bağlanır. IP-06 ile davet ve kurtarma iletileri şifreli talep/outbox üzerinden ayrı worker'a bağlandı; yeni yerel posta kutusu `local-data/mailbox` dizinidir. IP-05 döneminin `local-data/auth-mail` dosyaları geçmiş yakalamalardır. Gerçek alıcıya ileti gönderilmez; uzak alan adında yerel adaptörle çalışma reddedilir. Üretim e-posta teslimi henüz doğrulanmadı. İlk sahip kendi parolasını ve MFA kurulumunu tamamladı. Eski `local-data/owner-activation.html` tüketilen davetin özel kısayoludur; Git'e girmez. İşlem ve kurtarma token'ı sınırları [IP-06 işletim kaydında](ip06-operations.md) açıklanır.
 
 | Uç | Davranış |
 | --- | --- |

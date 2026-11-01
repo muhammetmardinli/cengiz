@@ -2,13 +2,13 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 0.6 — 1 Kasım 2026 |
-| Durum | IP-02/03 temel ve IP-05 kimlik/izin doğrulandı; ilk sahip parola ve MFA kurulumunu tamamladı; hosting/sağlayıcı doğrulaması açık |
+| Sürüm / tarih | 0.7 — 1 Kasım 2026 |
+| Durum | IP-02/03 temel, IP-05 kimlik/izin ve IP-06 yerel worker/outbox uygulandı; hosting/sağlayıcı doğrulaması açık |
 | Kullanıcıdan doğrulananlar | Yaklaşık 15.000 TL kurulum; altyapı+bakım dahil aylık 1.500 TL hedef, 2.000 TL üst sınır; e-posta doğrulama ve hedeflenen Google girişi; telefon OTP yok; V1 Türkiye; müşteriye KDV dahil fiyat; ürün indirimi ve sepet kuponu birleşmez |
 | Üst belgeler | [intent.md](intent.md), [roadmap.md](roadmap.md) |
 | Tasarım | Yönetici paneli için `design.md` hazır; müşteri mağazası tasarımı IP-26'da hazırlanacak |
 | Bu dosyanın sonucu | Teknoloji, kurulum, veri, güvenlik, maliyet ve yayın yaklaşımı; [IP-03 teknik kanıtı](ip03-technical-evidence.md) |
-| Yapılmayanlar | Sunucu/hizmet satın alma, sağlayıcı sözleşmesi, gerçek ödeme/worker, üretim e-posta teslimi ve canlı dağıtım |
+| Yapılmayanlar | Sunucu/hizmet satın alma, sağlayıcı sözleşmesi, gerçek ödeme/kargo, üretim e-posta teslimi ve canlı dağıtım |
 
 ## 1. Güncel yaklaşım ve barındırma kararı
 
@@ -32,7 +32,7 @@ Yerel VPS/VDS üzerinde kendi PostgreSQL kurulumumuz alternatif olarak korunur. 
 | Veri erişimi | Drizzle ORM + node-postgres; gerektiğinde parametreli SQL | Şema/geçişler ve transaction sınırlarının açık olması [A03] |
 | Doğrulama | Paylaşılan, sürümlü Zod şemaları | API, form, CSV ve işletme ayarlarında tutarlı girdi denetimi |
 | Kimlik | Better Auth 1.7.14 + Drizzle/PG; IP-05 staff/oturum/MFA/yeniden doğrulama doğrulandı | İlk sahip parolasını ve MFA'yı kurdu; gerçek e-posta ve müşteri Google akışı açık; telefon OTP yok. [IP-05 kaydı](ip05-security.md) |
-| İşler | PostgreSQL outbox + pg-boss + ayrı Node worker | Kalıcı iş ve tekrar yönetimi; Drizzle transaction adaptörüyle tutarlı yazma [A20] |
+| İşler | PostgreSQL outbox + pg-boss 12.38.0 + ayrı Node worker | IP-06 yerel teslim, süreç ölümü ve tekrar testleri gerçek PG'de geçti; şifreli talepler, deneme kontrolü ve sınırlar [işletim kaydında](ip06-operations.md). [A20] |
 | Hosting | Türkiye odaklı, TL fiyatlı yönetilen platform araştırması; henüz kesin firma seçilmedi | Ucuz Node+PG paketi: web/worker, PG yetkileri, yedek ve yenileme doğrulanacak [A29, A30] |
 | VPS alternatifi | Türkiye lokasyonunda, Docker destekli 8 GB sınıfı kiralık VDS adayı | Fiziksel cihaz gerekmez; destek kapsamı ve Docker/KVM uyumu doğrulanmadan alınmaz |
 | İşletim | Node hostingde sürümlü build/PM2; platformda container image; VPS'te Ubuntu/Docker/Caddy | Uygulama image'ı taşınabilir; host/DB işletimi seçilen hizmet sözleşmesine bağlı [A08] |
@@ -399,7 +399,7 @@ Dağıtım akışı:
 | ARCH-G08 | Kabul edilen yükte API/katalog/worker gecikmesi, bellek/disk, hata ve gerçek gider ölçümü |
 | ARCH-G09 | İşletme/uzman metinleri, sağlayıcı hesap izinleri, veri aktarımı ve bakım sorumlusunun hazır olması |
 
-IP-03 yerel teknik kanıtı ARCH-G02'deki **stok 1/20 ve kupon 1/20 alt sorularını**, ARCH-G04'teki **transaction rollback/worker tekrar alt sorusunu** sınadı. Gerçekçi katalog, sağlayıcı bildirimi, worker ölümü ve hizmet kurtarma kanıtları açık kaldığı için kapıların bütünü geçilmiş sayılmaz. Ölçüm ve sınırlar [IP-03 belgesindedir](ip03-technical-evidence.md).
+IP-03 yerel teknik kanıtı ARCH-G02'deki **stok 1/20 ve kupon 1/20 alt sorularını**, ARCH-G04'teki **transaction rollback/worker tekrar alt sorusunu** sınadı. IP-06 ayrıca yerel posta yazımı sonrasında gerçek worker sürecini zorla kapatıp yeniden sahiplenme ve tek teslim etkisini doğruladı. Gerçekçi katalog, uzak sağlayıcı bildirimi ve hosting hizmet kurtarma kanıtları açık kaldığı için kapıların bütünü geçilmiş sayılmaz. Ölçüm ve sınırlar [IP-03 belgesinde](ip03-technical-evidence.md), yerel worker sınırı [IP-06 kaydındadır](ip06-operations.md).
 
 Başlangıç performans denemesi: 500 ürün/2.500 kaynak görsel ve büyüme için 1.000 ürün/5.000 kaynak görsel; örnek varyant dağılımı ayrıca belirtilir. Sipariş/ziyaretçi hacmi kullanıcıdan alınmadı. Önceki 50 eşzamanlı gezinen kullanıcı, 20 son stok talebi ve 50.000 sentetik tarihsel sipariş yalnız önerilen yük verileridir; iş hacmi taahhüdü değildir. Görsel işi devam ederken katalog/checkout ve dış restore de ölçülür. Katalog API p95 ≤500 ms, dış sağlayıcı hariç checkout p95 ≤1 saniye ve beklenmeyen 5xx <%1 önceki önerilen test bütçesi olarak kalır. Süre/istek karışımı F03'te sabitlenir; henüz çalıştırılmadı. Kritik finansal testte tek hata bile başarısızlıktır.
 

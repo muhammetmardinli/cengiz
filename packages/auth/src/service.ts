@@ -7,7 +7,7 @@ import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { createDatabaseClient, user, account, session, stores, staffMembers, staffInvitations, staffSessionAssurance, staffReauth, staffTotpUses, auditEvents } from "@cengiz/db";
 import * as schema from "@cengiz/db/schema";
-import { type AuthMailSender } from "./mail";
+import { type AuthMailSender, type AuthMessage } from "./mail";
 import { permissionsFor, roleNames, type Permission, type StaffRole } from "./permissions";
 
 type Client = ReturnType<typeof createDatabaseClient>;
@@ -32,7 +32,7 @@ const deviceLabel = (agent: string | null) => {
   return `${system} · ${browser}`;
 };
 
-export function createStaffService(options: { client: Client; storeId: string; secret: string; baseURL: string; sendMail: AuthMailSender }) {
+export function createStaffService(options: { client: Client; storeId: string; secret: string; baseURL: string; sendMail: AuthMailSender; queueMail?: (tx: Transaction, message: AuthMessage, context: { storeId: string; correlationId: string; idempotencyKey: string }) => Promise<unknown> }) {
   const { client, storeId, secret, baseURL, sendMail } = options;
   if (secret.length < 32 || new URL(baseURL).origin !== baseURL) throw new Error("Geçersiz kimlik ortamı");
   const audit = async (db: Executor, action: string, actorRef: string | null, entityRef: string | null, correlationId: string, summary: Record<string, string> = {}, outcome = "success") => {
@@ -105,11 +105,12 @@ export function createStaffService(options: { client: Client; storeId: string; s
       await tx.update(staffInvitations).set({ consumedAt: new Date() }).where(and(eq(staffInvitations.storeId, storeId), eq(staffInvitations.email, input.email), isNull(staffInvitations.consumedAt)));
       const [invitation] = await tx.insert(staffInvitations).values({ ...input, storeId, tokenHash: digest(token), expiresAt: new Date(Date.now() + 86_400_000) }).returning({ id: staffInvitations.id });
       await audit(tx, actor ? "staff.invited" : "staff.owner_bootstrap", actor?.userId ?? null, invitation.id, correlationId, { role: input.role, email: maskEmail(input.email) });
+      await options.queueMail?.(tx, { kind: "invitation", to: input.email, name: input.name, url: `${baseURL}/yonetim/giris#activation=${token}` }, { storeId, correlationId, idempotencyKey: `invitation:${invitation.id}` });
       return invitation;
     });
     const url = `${baseURL}/yonetim/giris#activation=${token}`;
-    await sendMail({ kind: "invitation", to: input.email, name: input.name, url });
-    return { id: result.id, delivery: "accepted_by_sender" };
+    if (!options.queueMail) await sendMail({ kind: "invitation", to: input.email, name: input.name, url });
+    return { id: result.id, delivery: options.queueMail ? "queued" : "accepted_by_sender" };
   }
 
   async function acceptInvitation(token: string, password: string, correlationId: string) {

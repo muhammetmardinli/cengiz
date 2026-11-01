@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 1.3 — 1 Kasım 2026 |
+| Sürüm / tarih | 1.4 — 1 Kasım 2026 |
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
 | Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00–IP-03 ve IP-05 doğrulandı; IP-04 H01 erişimi bekliyor; IP-06 yapılıyor |
-| Uygulama durumu | Yerel web/DB, para çekirdeği ve yönetici kimlik/izin akışları uygulandı; ticaret/panel modülleri henüz uygulanmadı |
+| Şu anki iş | IP-00–IP-03 ve IP-05/06 doğrulandı; IP-04 H01 erişimi bekliyor; sıradaki IP-07 hazır |
+| Uygulama durumu | Yerel web/DB, para çekirdeği, yönetici kimlik/izin ve worker/outbox uygulandı; ticaret/panel modülleri henüz uygulanmadı |
 | Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
 | Yürütme kaydı | Bu dosyanın paket durum tablosu ve proje kökündeki [test/final.md](../test/final.md) |
@@ -69,7 +69,7 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | IP-03 | Kritik teknik denemeler ve ticari hesap sözleşmeleri | IP-02 | F03 | Doğrulandı |
 | IP-04 | Hosting adayında erken uyumluluk denemesi | IP-03 | F03 | Engelli — H01 deneme erişimi bekleniyor |
 | IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | Doğrulandı |
-| IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Yapılıyor |
+| IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Doğrulandı |
 | IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | Hazır |
 | IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Planlandı |
 | IP-09 | Ürünler, fiyatlar ve varyantlar | IP-03, IP-07, IP-08 | F05 | Planlandı |
@@ -206,6 +206,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 6. Maskelenmiş uygulama günlükleri ve iş ilişki kimlikleri ekle; hassas verileri olay yüküne doldurma.
 
 **Doğrulama:** Worker işlem sırasında kapanır; iş tekrar alınır, yan etki çoğalmaz. E-posta kesintisi ana kaydı silmez. **Bitiş:** Sonraki modüllerin kullanacağı kalıcı iş/sağlayıcı temeli gerçek PG üzerinde çalışır. **Dışı:** Redis veya ek kuyruk sistemi kurmak; telefon/SMS eklemek. **Bağlar:** MSG-01, OPS-01/02, BR-09/10, AT-28.
+
+**Tamamlanma kaydı:** Gerçek PG worker testleri 7/7 ve entegrasyon sözleşmeleri 4/4 geçti; zorla süreç kapatma, heartbeat, tek teslim, davet/outbox/iş geri alma, posta kesintisi, kontrollü tekrar ve inceleme durumu doğrulandı. [İşletim/sınırlar](ip06-operations.md), [test kanıtı](../test/final.md). Gerçek uzak sağlayıcı teslimi bu paketin yerel doğrulaması değildir.
 
 ### IP-07 — Yönetici çerçevesi ve ortak bileşenler
 

@@ -1,6 +1,6 @@
 # Yeniden kullanılabilir e-ticaret altyapısı
 
-Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01–IP-03 yerel temeli ve IP-05 yönetici kimliği hazırdır. IP-04 hosting denemesi erişim bekler; ürün, sipariş, ödeme ve panel modülleri sonraki paketlerdedir. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
+Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01–IP-03 yerel temeli, IP-05 yönetici kimliği ve IP-06 worker/outbox hazırdır. IP-04 hosting denemesi erişim bekler; ürün, sipariş, ödeme ve panel modülleri sonraki paketlerdedir. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
 
 ## Gereksinimler
 
@@ -62,15 +62,17 @@ Yerel kurulumda `cengiz_admin` yalnız küme/rol hazırlığına, `cengiz_migrat
 Veritabanı kurulumundan sonra:
 
 ```powershell
-npm.cmd run auth:init
+npm.cmd run worker:setup
 npm.cmd run auth:bootstrap -- --email adres@example.com --name "Görünen Ad"
 npm.cmd run auth:status
 npm.cmd run dev
 ```
 
-Giriş: <http://127.0.0.1:3000/yonetim/giris>. İlk sahibin davet bağlantısı `local-data/auth-mail` altında, Git dışında ve daraltılmış Windows erişimiyle saklanır. Davet bağlantısını açıp en az 12 karakterlik parolanızı belirleyin; girişten sonra doğrulama uygulamasını kurup kurtarma kodlarını güvenli saklayın. Yerel yakalayıcı gerçek e-posta göndermez. Mevcut sahip veya geçerli sahip daveti varsa bootstrap ikinci sahip oluşturmaz.
+Giriş: <http://127.0.0.1:3000/yonetim/giris>. Ayrı terminalde `npm.cmd run worker` açık olmalıdır. İlk sahibin davet bağlantısı worker tarafından `local-data/mailbox` altında, Git dışında ve daraltılmış Windows erişimiyle saklanır. `npm.cmd run mailbox` maskeli listeyi gösterir; ilgili HTML dosyasını Dosya Gezgini'nden açıp en az 12 karakterlik parolanızı belirleyin. Girişten sonra doğrulama uygulamasını kurup kurtarma kodlarını güvenli saklayın. Yerel yakalayıcı gerçek e-posta göndermez. Mevcut sahip veya geçerli sahip daveti varsa bootstrap ikinci sahip oluşturmaz.
 
-Kullanıcının verdiği kimlikle ilk davet hazırlandı; kişisel parola ve MFA kurulumu kullanıcı tarafından tamamlanır. Bu bilgisayarda `local-data/Ilk-parolami-olustur.url` dosyasını Dosya Gezgini'nde çift tıklamak doğrudan ilk parola ekranını açar; `local-data/owner-activation.html` aynı davet için diğer kısayoldur. Normal giriş sayfasındaki parola alanı, hesap etkinleştirilirken belirlenen parolayı ister. Etkinleştirme/kurtarma aşamasında Gmail'e ileti gönderilmez; bağlantılar yerel yakalayıcıdadır. Token/parola/anahtar dosyalarını paylaşmayın veya Git'e eklemeyin. `auth:status` aktif sahip, MFA ve bekleyen davet sayısını gösterir. `AUTH_SECRET`, `APP_ORIGIN`, `STORE_CODE` ve `AUTH_MAIL_MODE` ayarları `auth:init` ile hazırlanır. Yerel yakalayıcı uzak alan adına açılmaz; gerçek gönderici IP-06'da bağlanacak.
+Bu bilgisayarda ilk sahip parolasını ve MFA kurulumunu tamamladı. Eski ilk parola kısayolları tüketilmiş davete aittir; yeniden bootstrap gerekli değildir. Normal girişte kendi belirlediğiniz parola ve doğrulama uygulamanızdaki kod kullanılır. Parola kurtarma iletileri de yeni yerel posta kutusuna kuyruk üzerinden gelir. Token/parola/anahtar dosyalarını paylaşmayın veya Git'e eklemeyin. `auth:status` aktif sahip, MFA ve bekleyen davet sayısını gösterir. Kimlik ve entegrasyon ayarları `worker:setup` ile mevcut değerler korunarak hazırlanır. Yerel yakalayıcı uzak alan adına açılmaz; üretim e-posta sağlayıcısı henüz bağlanmadı.
+
+Worker kurulumu, yeniden deneme, posta kutusu, şifreleme ve dosya sınırları [IP-06 işletim kaydındadır](Yönetim/ip06-operations.md). `npm.cmd run worker:probe`, gerçek alıcıya gönderilmeyen tekil sentetik bir teslim üretir; `worker:status` kuyruk/outbox sonucunu gösterir. Worker kapalıyken yeni işler kalıcı kuyrukta bekler.
 
 Sunucu izinleri, kısa süreli yeniden doğrulama, oturum iptali, API sözleşmesi ve sürüm kararları [IP-05 güvenlik kaydındadır](Yönetim/ip05-security.md). Sonraki route/action, `@cengiz/auth` hizmetinin `requireStaff` kontrolünü kullanır.
 
@@ -82,9 +84,10 @@ npm.cmd run typecheck
 npm.cmd run build
 npm.cmd run test
 npm.cmd run auth:test
+npm.cmd run worker:test
 ```
 
-`test`, para çekirdeğinin birim testlerini, React Strict Mode giriş başlangıcı testlerini ve üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. Yalnız giriş başlangıcı regresyon testleri `npm.cmd run test:auth-ui -w @cengiz/web` ile çalışır. `auth:test` ve `db:test` gerçek yerel test PostgreSQL'i gerektirir. Teknik denemeler ayrıca yürütülür:
+`test`, para çekirdeği, React Strict Mode giriş başlangıcı ve entegrasyon sözleşmesi testlerini, ardından üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. Yalnız giriş başlangıcı regresyon testleri `npm.cmd run test:auth-ui -w @cengiz/web` ile çalışır. `auth:test`, `db:test` ve gerçek süreç ölümü/yeniden teslimi sınayan `worker:test` yerel test PostgreSQL'i gerektirir. Teknik denemeler ayrıca yürütülür:
 
 ```powershell
 npm.cmd run spike:ip03
@@ -98,12 +101,12 @@ npm.cmd run spike:media
 | Yol | Sorumluluk |
 | --- | --- |
 | `apps/web` | Next.js App Router web uygulaması ve HTTP uçları |
-| `apps/worker` | IP-06'da eklenecek kalıcı arka plan işleri |
+| `apps/worker` | Ayrı pg-boss worker, kurulum/durum/yeniden deneme komutları ve gerçek süreç ölümü testleri |
 | `packages/commerce` | İlk kesin para, vergi, indirim dağılımı ve iade payı çekirdeği; diğer ticaret kuralları sonraki paketlerde |
 | `packages/db` | PostgreSQL şema, erişim, migration, seed ve gerçek DB testleri |
 | `packages/auth` | Yönetici kimliği, MFA, davet, sunucu izinleri, oturum ve audit |
 | `packages/contracts` | Veri ve API sözleşmeleri |
-| `packages/integrations` | Harici sağlayıcı adaptörleri |
+| `packages/integrations` | Atomik outbox yayıncısı, şifreli talepler, yerel posta/dosya adaptörleri ve ödeme/kargo sözleşmeleri |
 | `packages/config` | Doğrulanmış veritabanı ortam ayarları; işletme ayarları IP-08'de |
 | `packages/ui` | Ortak erişilebilir arayüz bileşenleri |
 

@@ -5,5 +5,5 @@ if (emailIndex < 0 || nameIndex < 0) throw new Error('Kullanım: npm run auth:bo
 try {
   const service = await staffRuntime();
   await service.bootstrapOwner({ email: process.argv[emailIndex + 1], name: process.argv[nameIndex + 1] });
-  console.log("Sahip daveti hazır. Etkinleştirme bağlantısı korunan local-data/auth-mail klasöründe; parola ve MFA'yı yerel giriş ekranında belirleyin.");
+  console.log("Sahip daveti kuyruğa alındı. npm run worker açıkken ileti korunan local-data/mailbox klasörüne yazılır; parola ve MFA'yı yerel giriş ekranında belirleyin.");
 } finally { await closeStaffRuntime(); }

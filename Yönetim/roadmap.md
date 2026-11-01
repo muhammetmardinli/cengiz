@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm | 1.6 |
+| Sürüm | 1.7 |
 | Tarih | 1 Kasım 2026 |
 | Gereksinim temeli | [intent.md](intent.md), sürüm 1.4 |
-| Durum | IP-00–IP-03 ve IP-05 doğrulandı; ilk sahip parola ve MFA kurulumunu tamamladı; sağlayıcı ve canlı satış henüz yapılmadı |
-| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.6, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md) ve yönetici paneli [design.md](design.md) |
-| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-06 worker/outbox yapılıyor, IP-07 hazır; müşteri mağazası tasarımı IP-26'da tamamlanacak |
+| Durum | IP-00–IP-03 ve IP-05/06 doğrulandı; ilk sahip parola ve MFA kurulumunu tamamladı; uzak sağlayıcı ve canlı satış henüz yapılmadı |
+| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.7, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md), [IP-06 işletim kaydı](ip06-operations.md) ve yönetici paneli [design.md](design.md) |
+| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-06 worker/outbox doğrulandı, sıradaki IP-07 hazır; müşteri mağazası tasarımı IP-26'da tamamlanacak |
 | Doğrulanmış girdiler | Önceki bütçe ≤$30/ay; yeni karşılaştırmalar TL; JS/TS/React ve Python; V1 Türkiye öncelikli, yurt dışı ertelenebilir |
 | Kesinleşmemiş alanlar | Yerel yönetilen hosting/DB, KDV dahil TL toplam ve kaynaklar, sağlayıcı hesapları, takvim/bakım; yabancı pazar V1 koşulu değil |
 
@@ -449,7 +449,7 @@ Bakım döngüsü; güvenlik/bağımlılık güncellemeleri, sağlayıcı API de
 | D10 | Stok/kupon rezervasyonu, süreler ve geç ödeme çözümü | GEL + İŞL | G1 | IP-03 koşullu PG güncelleme yarışı geçti; süre/geç ödeme politikası açık |
 | D11 | Kampanya birleşmesi, yeni müşteri tanımı, kargo eşiği ve iade etkisi | ÜS + İŞL + GEL | G1 | Ürün indirimi + sepet kuponu birleşmeyecek; diğer koşullar açık |
 | D12 | Finansal hesap/yuvarlama, tarih ve rapor sözlükleri | GEL + UZM + İŞL | G1 temel; G3 rapor kabulü | IP-03 küçük birim/dağıtım ve KDV dahil gösterim örnekleri geçti; vergi/iade ticari kabulü açık |
-| D13 | E-posta doğrulama, kurtarma ve istismar limitleri | GEL + İŞL | G1 | Staff için IP-05 davet/tek kullanım, TOTP/kurtarma, oturum ve oran limitleri uygulandı; gerçek e-posta IP-06, müşteri kimliği IP-15; telefon OTP yok |
+| D13 | E-posta doğrulama, kurtarma ve istismar limitleri | GEL + İŞL | G1 | Staff için IP-05 davet/tek kullanım, TOTP/kurtarma, oturum ve oran limitleri; IP-06 kalıcı kuyruk/yerel posta uygulandı. Üretim göndericisi henüz bağlı değil; müşteri kimliği IP-15; telefon OTP yok |
 | D14 | Olay listesi, izin, rapor, özet güncelliği ve dış analitik bağlantıları | ÜS + GEL + UZM | G1 plan; G3 tamam | Açık |
 | D15 | Trafik/yük bütçesi, aylık gider sınırı, RPO/RTO ve işletme desteği | ÜS + İŞL + GEL | G1 | Önceki $30 tavanı referans; yeni TL toplam/KDV/yenileme ve kesin TL limit doğrulanacak; RPO/RTO denemeleri bekliyor |
 | D16 | Kaynak/lisans/veri sahipliği, bakım ve tekrar satış modeli | ÜS + İŞL | G0 ticari esas; G5 devir | Açık |
@@ -535,4 +535,4 @@ Tamamlanan: kapsam ve yönetici tasarım belgeleri; IP-00–IP-03 yerel temel ve
 
 Henüz yapılmayan: Gerçek sağlayıcı hesabı/ücretli deneme/satın alma, firma destek teyidi, tamamlanmış ticaret akışları, hizmet/kapasite/yedek testleri veya canlı dağıtım. Raporlanan fiyatlar ürün sayfası verileridir; performans ve hizmet kalitesi testi değildir.
 
-Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 yönetici kimliği ve kullanıcının ilk sahip parola/MFA kurulumu doğrulandı. IP-06 worker/outbox çalışması yürütülüyor; IP-07 hazır. IP-03 ve IP-05 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.
+Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 yönetici kimliği ve kullanıcının ilk sahip parola/MFA kurulumu doğrulandı. IP-06 worker/outbox, yerel teslim ve gerçek süreç ölümü/tekrar testleri tamamlandı; sıradaki IP-07 hazır. IP-03, IP-05 ve IP-06 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.

@@ -115,3 +115,39 @@ export const rateLimit = pgTable("auth_rate_limit", {
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
+
+export type EncryptedEnvelope = { version: 1; iv: string; tag: string; ciphertext: string };
+export const integrationRequests = pgTable("integration_requests", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => stores.id),
+  kind: varchar("kind", { length: 48 }).notNull(),
+  dedupeHash: text("dedupe_hash").notNull(),
+  payloadHash: text("payload_hash").notNull(),
+  envelope: jsonb("envelope").$type<EncryptedEnvelope>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [uniqueIndex("integration_request_dedupe_unique").on(table.storeId, table.kind, table.dedupeHash)]);
+
+export const integrationOutbox = pgTable("integration_outbox", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  requestId: uuid("request_id").notNull().unique().references(() => integrationRequests.id),
+  storeId: uuid("store_id").notNull().references(() => stores.id),
+  correlationId: uuid("correlation_id").notNull(),
+  kind: varchar("kind", { length: 48 }).notNull(),
+  status: varchar("status", { length: 16 }).default("pending").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  lastErrorCode: varchar("last_error_code", { length: 64 }),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  check("outbox_status_valid", sql`${table.status} IN ('pending', 'processing', 'delivered', 'failed', 'review')`),
+  check("outbox_attempts_valid", sql`${table.attempts} >= 0`),
+  index("outbox_store_status_created_idx").on(table.storeId, table.status, table.createdAt),
+]);
+
+export const integrationEffects = pgTable("integration_effects", {
+  eventId: uuid("event_id").primaryKey().references(() => integrationOutbox.id),
+  providerId: varchar("provider_id", { length: 64 }).notNull(),
+  receipt: text("receipt").notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }).defaultNow().notNull(),
+});

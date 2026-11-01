@@ -209,3 +209,28 @@ Düzeltme sonrası kullanıcının gerçek `POST /api/admin/invitations/accept` 
 ### IP-05 kapanışı — Gerçek sahip MFA kurulumu
 
 Kullanıcı kurulumun çalıştığını bildirdi. `npm.cmd run auth:status` yeniden çalıştırıldı: aktif sahip **1**, MFA açık staff **1**, bekleyen davet **0**. Kişisel parola/MFA adımı tamamlandığı için IP-05 **Doğrulandı** olarak kapatıldı. İlk teknik testler ve görsel tarayıcı QA sınırı yukarıdaki kayıtlarda korunur. IP-06'ya başlandı.
+
+### IP-06 — Kalıcı işler ve yerel entegrasyonlar
+
+1 Kasım 2026'da IP-06 tamamlandı. `0003_material_starfox` migration'ı geliştirme ve test DB'lerine uygulandı. pg-boss 12.38.0 `cengiz_jobs` şeması migration rolüyle kuruldu; uygulama ve ayrı worker `cengiz_app` rolüyle çalıştı. `worker:setup` mevcut sahip hesabını ve gizli anahtarları değiştirmeden tamamlandı.
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd run check` | Geçti: ortam, tüm workspace lint/typecheck, Next üretim build, 6 para + 4 React + 4 entegrasyon testi ve HTTP smoke |
+| Son yaşam döngüsü düzenlemelerinden sonra auth/worker typecheck ve auth/integrations/worker lint | Geçti |
+| `npm.cmd run worker:test` | **7/7** geçti; gerçek PG ve ayrı zorla kapatılan worker süreci |
+| `npm.cmd run auth:test` | **13/13** geçti; mevcut kimlik güvenliği regresyonları |
+| `npm.cmd run db:test` | **5/5** geçti; rol, migration ve veri ayrımı |
+| `npm.cmd audit --omit=dev` | **0** bulgu; tüm bağımlılıklarda önceki 15 orta düzey geliştirme aracı bulgusu sürüyor |
+| Geliştirme worker/probe/status/mailbox | Sentetik `example.invalid` ileti tek denemede delivered/completed; yerel maskeli kutuda tek ileti |
+| Geliştirme ve üretim kimlik/queue çalışma zamanı | Anonim korunan API **401/no-store**; üretim denemesi geçici ayrı sunucuda |
+| Üretim istemci dosyası taraması | 13 genel dosyada ortam sırrı/entegrasyon anahtarı/DB parola eşleşmesi **0**; değerler yazdırılmadı |
+| `npm.cmd run auth:status` | Gerçek aktif sahip **1**, MFA **1**, bekleyen davet **0** |
+
+Worker testleri domain/şifreli talep/outbox/iş atomik geri almasını ve gerçek davet kuyruğu hatasında davetin geri alınmasını doğruladı. 20 eşzamanlı aynı komut tek olay/işe dönüştü; aynı anahtarla farklı içerik reddedildi. Posta kesintisinde davet korundu; ilk deneme + bir test tekrarı sonrasında failed kaydı oluştu, kontrollü yeniden denemede teslim tamamlandı. Bozulmuş şifreli talep bir denemeden sonra review/cancelled oldu; teslim etkisi oluşmadı.
+
+Ayrı child worker, posta dosyasını yazdıktan sonra DB teslim kaydı öncesinde bekletildi. 12 saniyelik bekleyişte heartbeat yenilemesi ve ilk aktif deneme gözlendi; yalnız testin oluşturduğu süreç zorla kapatıldı. Yerine başlayan worker işi yeniden aldı. Outbox attempts **2**, tek `integration_effects` kaydı ve olay kimliği altında yalnız tek HTML/JSON çifti bulundu. Senaryo yaklaşık **61 saniyede** tamamlandı; eski denemenin yeni sahiplenilmiş işi tamamlaması ayrıca reddedildi. Üç başarılı çalıştırma sonrasında son suite 7/7 geçti; geçici test şeması ve sentetik kayıtlar temizlendi.
+
+Entegrasyon testleri şifreli içeriğin bağlam/tag değiştirilince açılmamasını, günlüklerin sır/ham hata taşımamasını, 20 eşzamanlı değişmez dosya yazımını ve farklı içeriğin ezememesini sınadı. Dosya mağaza/özel erişim, genel PDF reddi, MIME başlangıç imzası, boyut, yol kaçışı ve sürüm sınırları geçti. Yapılandırılmayan ödeme/kargo sağlayıcıları başarı üretmedi.
+
+Staff daveti domain/audit/outbox/işle aynı transaction'dadır. Better Auth kurtarma token'ının kendi transaction'ı ile callback'in kuyruk transaction'ı ayrı sınırlardır; tek atomik işlem olarak raporlanmaz. [IP-06 işletim kaydı](../Yönetim/ip06-operations.md) kurulum, yeniden deneme, anahtar ve dosya sınırlarını açıklar. Gerçek alıcıya ileti gönderilmedi; üretim sağlayıcısı, hostingde süreç kurtarma, ödeme ve kargo sandbox'ları henüz doğrulanmadı. IP-06 **Doğrulandı**, sıradaki IP-07 **Hazır**. IP-04 H01 erişim engeli sürüyor.

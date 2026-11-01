@@ -2,5 +2,9 @@
   "name": "@cengiz/worker",
   "version": "0.1.0",
   "private": true,
-  "description": "IP-06 arka plan işleyicisi sınırı; henüz çalıştırılabilir kod yok."
+  "description": "Web'den ayrı kalıcı outbox ve pg-boss işleyicisi.",
+  "type": "module",
+  "scripts": { "start": "tsx src/main.ts", "setup": "tsx src/setup.ts", "status": "tsx src/status.ts", "mailbox": "tsx src/mailbox.ts", "retry": "tsx src/retry.ts", "probe": "tsx src/probe.ts", "lint": "eslint src tests", "typecheck": "tsc --noEmit", "test:db": "tsx --test tests/*.test.ts" },
+  "dependencies": { "@cengiz/config": "0.1.0", "@cengiz/db": "0.1.0", "@cengiz/integrations": "0.1.0", "drizzle-orm": "0.45.4", "pg-boss": "12.38.0", "zod": "4.6.7" },
+  "devDependencies": { "@types/node": "24.19.2", "typescript": "5.9.3", "tsx": "4.23.15", "@cengiz/auth": "0.1.0" }
 }
