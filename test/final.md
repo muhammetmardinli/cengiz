@@ -205,3 +205,7 @@ Başlangıç effect'i fragment tokenını okuyup URL'den kaldırdıktan sonra Re
 - `npm.cmd run check`: lint/typecheck, üretim build, 6 para testi, 4 yeni React başlangıç testi ve HTTP smoke geçti. Düzeltilmiş geliştirme uygulamasında giriş sayfası 200 ve korunan API 401/no-store olarak yeniden doğrulandı. Yerel sunucu, kullanıcının kişisel etkinleştirmeyi tamamlayabilmesi için açıldı.
 
 Düzeltme sonrası kullanıcının gerçek `POST /api/admin/invitations/accept` isteği **200** döndü. Ardından `auth:status` aktif sahip **1**, MFA **0**, bekleyen davet **0** gösterdi. İlk parola oluşturma adımı tamamlandı; kişisel MFA kurulumu açık kaldı. Parola veya gizli token kayda alınmadı. Kullanıcıya, normal girişte davetteki e-posta ile kendisinin az önce oluşturduğu parolayı kullanacağı açıklandı.
+
+### IP-05 kapanışı — Gerçek sahip MFA kurulumu
+
+Kullanıcı kurulumun çalıştığını bildirdi. `npm.cmd run auth:status` yeniden çalıştırıldı: aktif sahip **1**, MFA açık staff **1**, bekleyen davet **0**. Kişisel parola/MFA adımı tamamlandığı için IP-05 **Doğrulandı** olarak kapatıldı. İlk teknik testler ve görsel tarayıcı QA sınırı yukarıdaki kayıtlarda korunur. IP-06'ya başlandı.
