@@ -30,4 +30,3 @@ export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).m
 export type Metric = { id: string; label: string; value: string | null; money: boolean; icon: IconName; color: "orders" | "sales" | "refunds" | "members"; detail: string; trend: number[] };
 export type ChartMetric = { id: string; label: string; value: string; money: boolean; points: string[] };
 export type DashboardView = { sample: boolean; range: string; metrics: Metric[]; chart?: ChartMetric[]; topProducts: { id: string; name: string; sku: string; sold: number; stock: number; amount?: string; shape: "shirt" | "bag" | "shoe"; color: string }[]; recentOrders: { id: string; time: string; customer?: string; amount?: string; paid: boolean; ready: boolean }[]; work: { label: string; count: number; path: string; icon: IconName }[] };
-
