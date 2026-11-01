@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 1.4 — 1 Kasım 2026 |
+| Sürüm / tarih | 1.5 — 1 Kasım 2026 |
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
 | Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00–IP-03 ve IP-05/06 doğrulandı; IP-04 H01 erişimi bekliyor; sıradaki IP-07 hazır |
-| Uygulama durumu | Yerel web/DB, para çekirdeği, yönetici kimlik/izin ve worker/outbox uygulandı; ticaret/panel modülleri henüz uygulanmadı |
+| Şu anki iş | IP-00–IP-03 ve IP-05/06 doğrulandı; IP-04 H01 erişimi bekliyor; IP-07 uygulandı, görsel boyut matrisi incelemede |
+| Uygulama durumu | Yerel web/DB, para çekirdeği, kimlik/izin, worker/outbox ve yönetim çerçevesi uygulandı; gerçek ticaret ve rapor modülleri henüz uygulanmadı |
 | Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
 | Yürütme kaydı | Bu dosyanın paket durum tablosu ve proje kökündeki [test/final.md](../test/final.md) |
@@ -70,7 +70,7 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | IP-04 | Hosting adayında erken uyumluluk denemesi | IP-03 | F03 | Engelli — H01 deneme erişimi bekleniyor |
 | IP-05 | Yönetici kimliği, MFA, yetki ve denetim temeli | IP-02, IP-03 | F04 | Doğrulandı |
 | IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Doğrulandı |
-| IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | Hazır |
+| IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | İncelemede |
 | IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Planlandı |
 | IP-09 | Ürünler, fiyatlar ve varyantlar | IP-03, IP-07, IP-08 | F05 | Planlandı |
 | IP-10 | Kalıcı medya ve ürün görsel yönetimi | IP-06, IP-09 | F05 | Planlandı |
@@ -220,6 +220,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 5. İzinli menü/eylem görünürlüğü, klavye ve mobil menüyü gerçek kimlik katmanıyla bağla.
 
 **Doğrulama:** 1.400/1.440 px referans oranları; 390/768/1.024 px taşma, modal odağı, klavye. **Bitiş:** Sonraki admin sayfaları yeni bir görsel sistem üretmeden aynı çerçeveye eklenebilir. **Dışı:** Müşteri mağazası; sahte çalışan finans düğmeleri. **Bağlar:** ADM-01, UX-01, A11Y-01; UI01/02/03/20/21.
+
+**Uygulama kaydı:** Çerçeve ve ortak UI, sunucuda alan/menü izinleri, örnek veriler, gerçek oturum/MFA korumalı sayfalar uygulandı. Kullanıcı masaüstü ve pencereyi daraltma kontrolünde görünümü düzgün buldu. Otomatik Browser bağlantısı bulunmadığından belirtilen tam genişlik/zoom matrisinde görsel taşma testi açık; bu nedenle paket **İncelemede**, tamamı Doğrulandı değildir. DOM odak/hydration ve gerçek PG/üretim HTTP kanıtları [IP-07 kaydı](ip07-ui.md) ve [test kaydındadır](../test/final.md).
 
 ### IP-08 — İşletme ayarları, bağlantı ve ekip ekranları
 

@@ -2,5 +2,10 @@
   "name": "@cengiz/ui",
   "version": "0.1.0",
   "private": true,
-  "description": "Ortak erişilebilir arayüz bileşenleri sınırı."
+  "description": "Yönetim paneli için ortak erişilebilir React bileşenleri.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./styles.css": "./src/styles.css" },
+  "scripts": { "lint": "eslint src tests", "typecheck": "tsc --noEmit", "test": "tsx --test tests/*.test.tsx" },
+  "peerDependencies": { "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": { "@types/node": "24.19.2", "@types/react": "19.3.0", "@types/react-dom": "19.3.0", "typescript": "5.9.3", "tsx": "4.23.15", "happy-dom": "21.0.4" }
 }

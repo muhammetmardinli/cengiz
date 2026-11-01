@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./staff-login.module.css";
 import { useLoginInitialization, type LoginEntry } from "./use-login-initialization";
 
@@ -22,6 +23,7 @@ async function api(path: string, body?: object) {
 }
 
 export function StaffLogin() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("loading");
   const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [code, setCode] = useState("");
   const [token, setToken] = useState(""); const [secret, setSecret] = useState(""); const [codes, setCodes] = useState<string[]>([]);
@@ -30,9 +32,10 @@ export function StaffLogin() {
 
   const showAccount = useCallback(async () => {
     const person = await api("/api/admin/session") as Identity;
+    if (new URL(window.location.href).searchParams.get("security") !== "1") { router.replace("/yonetim"); router.refresh(); return; }
     setIdentity(person); setPassword(""); setCode(""); setSecret(""); setCodes([]);
     setSessions(await api("/api/admin/sessions") as SessionItem[]); setMode("account");
-  }, []);
+  }, [router]);
   const enter = useCallback((entry: LoginEntry) => { setToken(entry.token); setMode(entry.mode); }, []);
   const showLogin = useCallback(() => setMode("login"), []);
   useLoginInitialization(enter, showAccount, showLogin);
@@ -98,7 +101,7 @@ export function StaffLogin() {
     {mode === "recovery" && <button className={styles.link} onClick={() => changeMode("totp")} disabled={busy}>Doğrulama uygulamasını kullan</button>}
     {mode === "forgot" && <button className={styles.link} onClick={() => changeMode("login")} disabled={busy}>Girişe dön</button>}
     {mode === "codes" && <><p>Bu kodlar doğrulama uygulamanıza erişemediğinizde hesabınızı kurtarır. Güvenli bir yere kaydedin; başkalarıyla paylaşmayın.</p><pre className={styles.codes}>{codes.join("\n")}</pre><button className={styles.primary} onClick={() => { setBusy(true); void showAccount().catch(() => setError("Oturum doğrulanamadı.")).finally(() => setBusy(false)); }} disabled={busy}>Kodları kaydettim, devam et</button></>}
-    {mode === "account" && identity && <><p><strong>{identity.name}</strong> · {{ owner: "Sahip", admin: "Admin", manager: "Müdür", employee: "Eleman" }[identity.role]}</p><p className={styles.notice}>Hesabınız ve iki aşamalı doğrulama hazır.</p><h2>Açık oturumlar</h2><ul className={styles.sessions}>{sessions.map((entry) => <li key={entry.id}><div><strong>{entry.current ? "Bu oturum" : "Diğer oturum"}</strong><small>{entry.device ?? "Bilinmeyen cihaz"}</small><small>{new Date(entry.createdAt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}</small></div><button className={styles.link} disabled={busy} onClick={() => void revoke(entry.id)}>Kapat</button></li>)}</ul><button className={styles.primary} disabled={busy} onClick={() => void logout()}>Çıkış yap</button></>}
+    {mode === "account" && identity && <><p><strong>{identity.name}</strong> · {{ owner: "Sahip", admin: "Admin", manager: "Müdür", employee: "Eleman" }[identity.role]}</p><p className={styles.notice}>Hesabınız ve iki aşamalı doğrulama hazır.</p><Link href="/yonetim">Yönetim panelini aç</Link><h2>Açık oturumlar</h2><ul className={styles.sessions}>{sessions.map((entry) => <li key={entry.id}><div><strong>{entry.current ? "Bu oturum" : "Diğer oturum"}</strong><small>{entry.device ?? "Bilinmeyen cihaz"}</small><small>{new Date(entry.createdAt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}</small></div><button className={styles.link} disabled={busy} onClick={() => void revoke(entry.id)}>Kapat</button></li>)}</ul><button className={styles.primary} disabled={busy} onClick={() => void logout()}>Çıkış yap</button></>}
     <footer>Güvenli yönetim · İki aşamalı doğrulama</footer>
   </section></main>;
 }

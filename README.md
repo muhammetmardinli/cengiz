@@ -1,6 +1,6 @@
 # Yeniden kullanılabilir e-ticaret altyapısı
 
-Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01–IP-03 yerel temeli, IP-05 yönetici kimliği ve IP-06 worker/outbox hazırdır. IP-04 hosting denemesi erişim bekler; ürün, sipariş, ödeme ve panel modülleri sonraki paketlerdedir. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
+Bu depo ilk mağaza için geliştirilen, daha sonra farklı işletmelere ayrı kurulumlarla uygulanabilecek e-ticaret çekirdeğinin başlangıcıdır. IP-01–IP-03 yerel temeli, IP-05 yönetici kimliği ve IP-06 worker/outbox hazırdır. IP-07 yönetim çerçevesi uygulandı; ayrıntılı ekran boyutu matrisi incelemededir. IP-04 hosting denemesi erişim bekler; ürün, sipariş ve ödeme modülleri sonraki paketlerdedir. Kapsam ve sıra [iş paketleri](Yönetim/work-packages.md) dosyasındadır.
 
 ## Gereksinimler
 
@@ -76,6 +76,14 @@ Worker kurulumu, yeniden deneme, posta kutusu, şifreleme ve dosya sınırları 
 
 Sunucu izinleri, kısa süreli yeniden doğrulama, oturum iptali, API sözleşmesi ve sürüm kararları [IP-05 güvenlik kaydındadır](Yönetim/ip05-security.md). Sonraki route/action, `@cengiz/auth` hizmetinin `requireStaff` kontrolünü kullanır.
 
+## Yönetim paneli
+
+Panel: <http://127.0.0.1:3000/yonetim>. Başarılı MFA sonrasında bu sayfa açılır. Hesap menüsündeki “Güvenlik ve oturumlar”, gerçek oturum iptali ekranına döner. Mevcut sahip hesabını yeniden oluşturmak gerekmez.
+
+272 px menü, üst çubuk, izinli gezinme ve ortak bileşenler `design.md` temelindedir. Geliştirme sunucusunda grafik ve kartlar açık etiketli örnek Ekim 2026 verisini gösterir; üretim build'inde bu örnekler verilmez. Gerçek raporlar IP-24'te bağlanır. Henüz hazır olmayan modüller “Hazırlanıyor” sayfasına gider; kayıt veya finansal işlem yapılmış gibi davranmaz. Arama şimdilik yetkili panel sayfalarını bulur, bildirimler ve canlı dönem filtreleri henüz bağlı değildir.
+
+Finans ve müşteri alanları role göre sunucuda çıkarılır. Her korunan sayfa gerçek oturum/MFA kontrolü yapar. Ortak `packages/ui` bileşenleri, responsive ölçüler ve açık doğrulama sınırları [IP-07 kaydındadır](Yönetim/ip07-ui.md).
+
 ## Kalite komutları
 
 ```powershell
@@ -85,9 +93,10 @@ npm.cmd run build
 npm.cmd run test
 npm.cmd run auth:test
 npm.cmd run worker:test
+npm.cmd run admin:test
 ```
 
-`test`, para çekirdeği, React Strict Mode giriş başlangıcı ve entegrasyon sözleşmesi testlerini, ardından üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. Yalnız giriş başlangıcı regresyon testleri `npm.cmd run test:auth-ui -w @cengiz/web` ile çalışır. `auth:test`, `db:test` ve gerçek süreç ölümü/yeniden teslimi sınayan `worker:test` yerel test PostgreSQL'i gerektirir. Teknik denemeler ayrıca yürütülür:
+`test`, para çekirdeği, React giriş/SSR hydration, entegrasyon, ortak UI odağı/kontrastı ve panel veri/rol testlerini, ardından üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. React regresyonları `npm.cmd run test:auth-ui -w @cengiz/web` ile de çalışır. `auth:test`, `db:test`, gerçek süreç ölümü/yeniden teslimi sınayan `worker:test` ve üretim sayfalarındaki gerçek oturum/izinleri sınayan `admin:test` yerel test PostgreSQL'i gerektirir. `admin:test` önce build ister, geçici test mağazalarını ve sunucusunu sonunda temizler; gerçek sahip hesabını değiştirmez. Teknik denemeler ayrıca yürütülür:
 
 ```powershell
 npm.cmd run spike:ip03

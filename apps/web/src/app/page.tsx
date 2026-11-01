@@ -1,3 +1,4 @@
+import Link from "next/link";
 export default function HomePage() {
   return (
     <main className="page">
@@ -5,10 +6,10 @@ export default function HomePage() {
         <p className="eyebrow">Geliştirme ortamı</p>
         <h1 id="page-title">E-ticaret altyapısı</h1>
         <p>
-          Uygulama iskeleti çalışıyor. Mağaza, yönetici paneli ve ticari işlemler
-          ilgili iş paketlerinde eklenecek.
+          Yerel yönetim panelinden hesabınıza ve hazırlanan mağaza araçlarına erişebilirsiniz.
+          Müşteri mağazası ve ticari işlemler geliştiriliyor.
         </p>
-        <p className="status">IP-01 · Başlangıç</p>
+        <p><Link href="/yonetim">Yönetim panelini aç →</Link></p>
       </section>
     </main>
   );

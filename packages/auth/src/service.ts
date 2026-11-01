@@ -13,7 +13,7 @@ import { permissionsFor, roleNames, type Permission, type StaffRole } from "./pe
 type Client = ReturnType<typeof createDatabaseClient>;
 type Transaction = Parameters<Parameters<Client["db"]["transaction"]>[0]>[0];
 type Executor = Client["db"] | Transaction;
-type Identity = { userId: string; sessionId: string; memberId: string; name: string; role: StaffRole; permissions: Set<Permission> };
+type Identity = { userId: string; sessionId: string; memberId: string; name: string; email: string; role: StaffRole; permissions: Set<Permission> };
 export class AccessError extends Error {
   constructor(public code: string, public status = 403) { super(code); }
 }
@@ -83,7 +83,7 @@ export function createStaffService(options: { client: Client; storeId: string; s
     if (!identity.person.twoFactorEnabled || !identity.assurance) throw new AccessError("MFA_REQUIRED");
     const permissions = permissionsFor(identity.member.role as StaffRole, identity.member.permissions);
     if (permission && !permissions.has(permission)) throw new AccessError("PERMISSION_DENIED");
-    return { userId: active.user.id, sessionId: active.session.id, memberId: identity.member.id, name: identity.person.name, role: identity.member.role as StaffRole, permissions };
+    return { userId: active.user.id, sessionId: active.session.id, memberId: identity.member.id, name: identity.person.name, email: identity.person.email, role: identity.member.role as StaffRole, permissions };
   }
 
   async function createInvitation(input: z.infer<typeof inviteInput>, actor: Identity | null, correlationId: string) {
@@ -318,6 +318,12 @@ export function createStaffService(options: { client: Client; storeId: string; s
 
   return {
     handleAuth, handleAdmin, requireStaff,
+    async panelContext(headers: Headers) {
+      const identity = await requireStaff(headers);
+      const [store] = await client.db.select({ name: stores.name }).from(stores).where(eq(stores.id, storeId));
+      if (!store) throw new AccessError("RESOURCE_FORBIDDEN");
+      return { storeId, storeName: store.name, name: identity.name, email: identity.email, role: identity.role, permissions: [...identity.permissions] };
+    },
     bootstrapOwner: (input: { email: string; name: string }) => createInvitation(inviteInput.parse({ ...input, role: "owner" }), null, randomUUID()),
   };
 }

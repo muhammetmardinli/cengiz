@@ -8,15 +8,22 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint src tests eslint.config.mjs",
     "typecheck": "tsc --noEmit",
-    "test:auth-ui": "tsx --test tests/*.test.tsx"
+    "test:auth-ui": "tsx --test tests/*.test.tsx",
+    "test:admin": "tsx --test tests/admin-model.test.ts",
+    "test:admin-db": "tsx --test tests/admin-access.test.ts"
   },
   "dependencies": {
+    "@cengiz/ui": "0.1.0",
     "@cengiz/auth": "0.1.0",
     "next": "16.4.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@cengiz/config": "0.1.0",
+    "@cengiz/db": "0.1.0",
+    "better-auth": "1.7.14",
+    "drizzle-orm": "0.45.4",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

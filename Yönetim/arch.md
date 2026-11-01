@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 0.7 — 1 Kasım 2026 |
-| Durum | IP-02/03 temel, IP-05 kimlik/izin ve IP-06 yerel worker/outbox uygulandı; hosting/sağlayıcı doğrulaması açık |
+| Sürüm / tarih | 0.8 — 1 Kasım 2026 |
+| Durum | IP-02/03 temel, IP-05 kimlik/izin, IP-06 worker/outbox ve IP-07 yönetim çerçevesi uygulandı; IP-07 tam görsel boyut matrisi ve hosting/sağlayıcı doğrulaması açık |
 | Kullanıcıdan doğrulananlar | Yaklaşık 15.000 TL kurulum; altyapı+bakım dahil aylık 1.500 TL hedef, 2.000 TL üst sınır; e-posta doğrulama ve hedeflenen Google girişi; telefon OTP yok; V1 Türkiye; müşteriye KDV dahil fiyat; ürün indirimi ve sepet kuponu birleşmez |
 | Üst belgeler | [intent.md](intent.md), [roadmap.md](roadmap.md) |
 | Tasarım | Yönetici paneli için `design.md` hazır; müşteri mağazası tasarımı IP-26'da hazırlanacak |
@@ -28,6 +28,7 @@ Yerel VPS/VDS üzerinde kendi PostgreSQL kurulumumuz alternatif olarak korunur. 
 | --- | --- | --- |
 | Uygulama | TypeScript, Next.js App Router, Node.js 24 LTS | Kullanıcının React/TypeScript bilgisiyle tek dil; SSR ve sunucu uçları; desteklenen sürümler [A01, A02] |
 | İş kuralları | Framework'ten ayrılmış TypeScript modülleri | Web ekranı ve worker aynı fiyat/sipariş/indirim kurallarını kullanır |
+| Yönetim UI | `packages/ui` React bileşenleri + korunan `/yonetim` route grubu | Ortak token/CSS, native dialog, rol bazında sunucuda alan çıkarma; geliştirme örnekleri üretimde kapalı. [IP-07 kaydı](ip07-ui.md) |
 | Veritabanı | Yönetilen PostgreSQL öncelikli; sağlayıcının destekli sürümü doğrulanacak, 17/18 tercih | İlişkiler, kısıtlar, transaction ve raporlama; sürüm/uzantı yetkileri teknik kapı |
 | Veri erişimi | Drizzle ORM + node-postgres; gerektiğinde parametreli SQL | Şema/geçişler ve transaction sınırlarının açık olması [A03] |
 | Doğrulama | Paylaşılan, sürümlü Zod şemaları | API, form, CSV ve işletme ayarlarında tutarlı girdi denetimi |

@@ -234,3 +234,29 @@ Ayrı child worker, posta dosyasını yazdıktan sonra DB teslim kaydı öncesin
 Entegrasyon testleri şifreli içeriğin bağlam/tag değiştirilince açılmamasını, günlüklerin sır/ham hata taşımamasını, 20 eşzamanlı değişmez dosya yazımını ve farklı içeriğin ezememesini sınadı. Dosya mağaza/özel erişim, genel PDF reddi, MIME başlangıç imzası, boyut, yol kaçışı ve sürüm sınırları geçti. Yapılandırılmayan ödeme/kargo sağlayıcıları başarı üretmedi.
 
 Staff daveti domain/audit/outbox/işle aynı transaction'dadır. Better Auth kurtarma token'ının kendi transaction'ı ile callback'in kuyruk transaction'ı ayrı sınırlardır; tek atomik işlem olarak raporlanmaz. [IP-06 işletim kaydı](../Yönetim/ip06-operations.md) kurulum, yeniden deneme, anahtar ve dosya sınırlarını açıklar. Gerçek alıcıya ileti gönderilmedi; üretim sağlayıcısı, hostingde süreç kurtarma, ödeme ve kargo sandbox'ları henüz doğrulanmadı. IP-06 **Doğrulandı**, sıradaki IP-07 **Hazır**. IP-04 H01 erişim engeli sürüyor.
+
+### IP-07 — Yönetim çerçevesi ve ortak UI
+
+1 Kasım 2026'da `/yonetim` çerçevesi ve `packages/ui` uygulandı. Ortak tasarım tokenları, sidebar/üst çubuk, responsive menü, izinli gezinme, panel sayfası araması, bildirim yüzeyi, gerçek hesap/güvenlik bağlantıları ve açık etiketli örnek dashboard eklendi. Üretimde sentetik değerler verilmez; gerçek raporlar henüz bağlı değildir. Canlı dönem filtresi ve kayıt araması bu paketin çalışan ticari özelliği olarak sunulmaz.
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `npm.cmd run check` | Geçti: ortam, bütün workspace lint/typecheck, üretim build, 6 para + 5 React + 4 entegrasyon + 6 ortak UI + 4 panel veri testi ve HTTP smoke |
+| Son grafik/etiket düzenlemesi sonrası web lint ve yeniden üretim build | Geçti; son kaynakların genel çıktıda bulunduğu ayrıca doğrulandı |
+| `npm.cmd run admin:test` | **5/5** geçti; gerçek `cengiz_test`, Better Auth imzalı oturum ve üretim HTTP sayfaları |
+| `npm.cmd run auth:test` | **13/13** geçti; mevcut davet, gerçek TOTP, oturum/izin ve son sahip koruması regresyonları |
+| UI bileşenleri | **6/6** geçti; odak sınırı/geri dönüş, scroll kilidi, menü ok/Home/End/Escape, alan hata ilişkileri, sıralama semantiği, toast, kesin tutar ve gerçek CSS token kontrastı |
+| Panel veri sözleşmesi | **4/4** geçti; rol menüleri, finans/müşteri alanlarını çıkarma, üretimde örnek/sahte sıfır olmaması, örnek grafik toplamları |
+| SSR → hydrate | **1/1** geçti; grafik başlığı ve metrik değişimi. Düzeltme öncesi **1/1 başarısızlık** ile uyuşmazlık üretildi |
+| Son üretim çıktısında HTTP smoke | Ana sayfa ve `/api/health` geçti; geçici sunucular kapatıldı |
+| Genel çıktı/sır taraması | 18 dosyada gerçek ortam sırrı/DB parola eşleşmesi **0**, sunucu örnek sipariş işareti **0**; değerler yazdırılmadı |
+| `npm.cmd audit --omit=dev` | **0** bulgu; önceki 15 orta düzey geliştirme aracı bulgusu sürüyor |
+| `npm.cmd run auth:status` | Gerçek sahip **1**, MFA **1**, bekleyen davet **0**; hesap/parola/MFA değiştirilmedi |
+| Kullanıcı kontrolü | Panel açılıyor; masaüstü ve pencere daraltma görünümü kullanıcı tarafından düzgün bildirildi |
+| Tam boyut/zoom ve gerçek tarayıcı odak matrisi | **Çalıştırılmadı**; Browser listesi boş. 1.400/1.440 ve 390/768/1.024 px otomatik görsel/taşma kanıtı yok |
+
+Üretim erişim testinde anonim ve yalnız parola oturumu girişe yönlendirildi. Yetkili sahip gerçek test mağazasını gördü; eleman HTML/RSC yanıtında finans kartları/tutarları ve başka kullanıcının e-postası bulunmadı. Elemanın ödeme ve ürün oluşturma doğrudan URL girişimleri erişim kısıtlı görünümüne gitti. Başka mağazanın, iptal edilmiş ve süresi dolmuş oturumları paneli açamadı. Bu suite MFA güvencesini güvenilen DB fixture'ı olarak hazırlar; fiziksel kod girilmiş gibi raporlanmaz. Gerçek TOTP akışı ayrı IP-05 suite'inde tekrar geçti. Geçici test mağazaları, kullanıcılar ve oturumlar temizlendi.
+
+Geliştirme tarayıcı hata günlüğünde SVG `title` için çoklu metin düğümü kaynaklı React 19 hydration uyuşmazlığı bulundu. Sunucu çıktısının gerçek React ile DOM üzerinde yeniden kullanıldığı testte, düzeltme öncesinde bir kurtarma hatası oluştu. Tek başlık string'iyle hata kapandı; metrik değişimi ve kesin veri tablosu korundu. Grafik eksenleri dar ekranda SVG ile küçülmemesi için 12 px HTML metnine taşındı. Son üretim paketinde bu yeni kaynakların bulunduğu doğrulandı.
+
+Kullanıcının olumlu görünüm geri bildirimi ve DOM testleri, tam genişlik/zoom/Chrome-Edge matrisinin yerine geçirilmedi. Bu nedenle IP-07 **İncelemede** tutuldu: uygulama ve otomatik işlev/yetki kanıtları hazır, ayrıntılı görsel matris açık. [IP-07 uygulama kaydı](../Yönetim/ip07-ui.md) bu sınırı ve ortak bileşen kullanımını açıklar. Sonraki paket IP-08 işletme/ekip ayarlarıdır; müşteri mağazası tasarımı IP-26'da kalır. IP-04 H01 engeli değişmedi.

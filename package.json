@@ -13,10 +13,10 @@
   "scripts": {
     "dev": "npm run dev -w @cengiz/web",
     "start": "npm run start -w @cengiz/web",
-    "lint": "npm run lint -w @cengiz/web && npm run lint -w @cengiz/config && npm run lint -w @cengiz/db && npm run lint -w @cengiz/commerce && npm run lint -w @cengiz/auth && npm run lint -w @cengiz/integrations && npm run lint -w @cengiz/worker && eslint scripts/*.mjs scripts/db/*.mjs scripts/spikes/*.mjs scripts/spikes/*.ts",
-    "typecheck": "npm run typecheck -w @cengiz/web && npm run typecheck -w @cengiz/config && npm run typecheck -w @cengiz/db && npm run typecheck -w @cengiz/commerce && npm run typecheck -w @cengiz/auth && npm run typecheck -w @cengiz/integrations && npm run typecheck -w @cengiz/worker && tsc -p scripts/spikes/tsconfig.json --noEmit",
+    "lint": "npm run lint -w @cengiz/web && npm run lint -w @cengiz/config && npm run lint -w @cengiz/db && npm run lint -w @cengiz/commerce && npm run lint -w @cengiz/auth && npm run lint -w @cengiz/integrations && npm run lint -w @cengiz/worker && npm run lint -w @cengiz/ui && eslint scripts/*.mjs scripts/db/*.mjs scripts/spikes/*.mjs scripts/spikes/*.ts",
+    "typecheck": "npm run typecheck -w @cengiz/web && npm run typecheck -w @cengiz/config && npm run typecheck -w @cengiz/db && npm run typecheck -w @cengiz/commerce && npm run typecheck -w @cengiz/auth && npm run typecheck -w @cengiz/integrations && npm run typecheck -w @cengiz/worker && npm run typecheck -w @cengiz/ui && tsc -p scripts/spikes/tsconfig.json --noEmit",
     "build": "npm run build -w @cengiz/web",
-    "test": "npm run test -w @cengiz/commerce && npm run test:auth-ui -w @cengiz/web && npm run test -w @cengiz/integrations && node scripts/smoke-health.mjs",
+    "test": "npm run test -w @cengiz/commerce && npm run test:auth-ui -w @cengiz/web && npm run test -w @cengiz/integrations && npm run test -w @cengiz/ui && npm run test:admin -w @cengiz/web && node scripts/smoke-health.mjs",
     "env:check": "node scripts/check-env.mjs",
     "check": "npm run env:check && npm run lint && npm run typecheck && npm run build && npm run test",
     "db:init": "node scripts/db/local.mjs init",
@@ -43,7 +43,8 @@
     "worker:retry": "npm run retry -w @cengiz/worker --",
     "worker:test": "npm run test:db -w @cengiz/worker",
     "worker:probe": "npm run probe -w @cengiz/worker",
-    "mailbox": "npm run mailbox -w @cengiz/worker"
+    "mailbox": "npm run mailbox -w @cengiz/worker",
+    "admin:test": "npm run test:admin-db -w @cengiz/web"
   },
   "devDependencies": {
     "auth": "1.7.14",
@@ -55,6 +56,8 @@
   },
   "overrides": {
     "@sveltejs/kit": "^2.0.0",
-    "@esbuild-kit/core-utils": { "esbuild": "0.28.2" }
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.28.2"
+    }
   }
 }
