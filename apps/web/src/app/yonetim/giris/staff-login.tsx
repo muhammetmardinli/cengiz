@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./staff-login.module.css";
+import { useLoginInitialization, type LoginEntry } from "./use-login-initialization";
 
 type Mode = "loading" | "login" | "activate" | "enroll" | "totp" | "recovery" | "codes" | "forgot" | "reset" | "account";
 type Identity = { name: string; role: string };
@@ -32,20 +33,9 @@ export function StaffLogin() {
     setIdentity(person); setPassword(""); setCode(""); setSecret(""); setCodes([]);
     setSessions(await api("/api/admin/sessions") as SessionItem[]); setMode("account");
   }, []);
-  useEffect(() => {
-    const start = async () => {
-      const address = new URL(window.location.href);
-      const fragment = new URLSearchParams(address.hash.slice(1));
-      const activation = fragment.get("activation");
-      const reset = fragment.get("reset");
-      if (activation || reset) {
-        window.history.replaceState(null, "", address.pathname);
-        setToken(activation ?? reset ?? ""); setMode(activation ? "activate" : "reset"); return;
-      }
-      try { await showAccount(); } catch { setMode("login"); }
-    };
-    void start();
-  }, [showAccount]);
+  const enter = useCallback((entry: LoginEntry) => { setToken(entry.token); setMode(entry.mode); }, []);
+  const showLogin = useCallback(() => setMode("login"), []);
+  useLoginInitialization(enter, showAccount, showLogin);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy) return; setBusy(true); setError(""); setNotice("");
@@ -82,26 +72,28 @@ export function StaffLogin() {
     try { await api("/api/admin/sessions/revoke", { id }); const target = sessions.find((entry) => entry.id === id); if (target?.current) { setIdentity(null); setSessions([]); setMode("login"); } else setSessions(await api("/api/admin/sessions") as SessionItem[]); }
     catch { setError("Oturum kapatılamadı. Yeniden giriş yapmanız gerekebilir."); } finally { setBusy(false); }
   }
-  const titles: Record<Mode, string> = { loading: "Oturum kontrol ediliyor", login: "Yönetici girişi", activate: "Hesabınızı etkinleştirin", enroll: "Hesabınızı güvenceye alın", totp: "Doğrulama kodu", recovery: "Kurtarma kodu", codes: "Kurtarma kodlarını saklayın", forgot: "Parolanızı yenileyin", reset: "Yeni parolanızı belirleyin", account: "Hesap güvenliği" };
+  const titles: Record<Mode, string> = { loading: "Oturum kontrol ediliyor", login: "Yönetici girişi", activate: "İlk parolanızı oluşturun", enroll: "Hesabınızı güvenceye alın", totp: "Doğrulama kodu", recovery: "Kurtarma kodu", codes: "Kurtarma kodlarını saklayın", forgot: "Parolanızı yenileyin", reset: "Yeni parolanızı belirleyin", account: "Hesap güvenliği" };
   return <main className={styles.page}><section className={styles.card} aria-busy={busy}>
     <Link className={styles.brand} href="/">M<span>Mağaza Yönetimi</span></Link>
     <p className={styles.eyebrow}>YETKİLİ ERİŞİM</p><h1>{titles[mode]}</h1>
     {mode === "login" && <p>Mağazanızı yönetmek için hesabınıza giriş yapın.</p>}
+    {mode === "activate" && <p>Davetinizi tamamlamak için bundan sonra girişte kullanacağınız yeni parolayı belirleyin.</p>}
     {error && <p className={styles.error} role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
     {mode === "loading" && <p role="status">Lütfen bekleyin…</p>}
     {!["loading", "account", "codes"].includes(mode) && <form onSubmit={submit}>
       {(mode === "login" || mode === "forgot") && <label>E-posta<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} /></label>}
-      {["login", "activate", "enroll", "reset"].includes(mode) && <label>{mode === "enroll" ? "Mevcut parolanız" : "Parola"}<input type="password" autoComplete={mode === "activate" || mode === "reset" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === "login" ? 1 : 12} maxLength={128} />{(mode === "activate" || mode === "reset") && <small>En az 12 karakterlik, yalnız bu hesapta kullandığınız bir parola seçin.</small>}</label>}
+      {["login", "activate", "enroll", "reset"].includes(mode) && <label>{mode === "enroll" ? "Mevcut parolanız" : mode === "activate" || mode === "reset" ? "Yeni parola" : "Parola"}<input type="password" autoComplete={mode === "activate" || mode === "reset" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === "login" ? 1 : 12} maxLength={128} />{(mode === "activate" || mode === "reset") && <small>En az 12 karakterlik, yalnız bu hesapta kullandığınız bir parola seçin.</small>}</label>}
       {mode === "enroll" && <p>Doğrulama uygulamanıza ekleyeceğiniz gizli anahtarı hazırlamak için parolanızı doğrulayın.</p>}
       {mode === "totp" && <>
         {secret && <div className={styles.secret}><p>Doğrulama uygulamanızda yeni hesap ekleyip bu anahtarı girin. Tür: zamana dayalı.</p><code>{secret}</code></div>}
         <label>6 haneli doğrulama kodu<input value={code} onChange={(event) => setCode(event.target.value)} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9 ]{6,12}" required maxLength={12} /></label>
       </>}
       {mode === "recovery" && <label>Kurtarma kodu<input value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" required maxLength={64} /><small>Her kurtarma kodu yalnız bir kez kullanılabilir.</small></label>}
-      <button className={styles.primary} disabled={busy} type="submit">{busy ? "İşlem sürüyor…" : mode === "login" ? "Giriş yap" : mode === "enroll" ? "Anahtarı hazırla" : mode === "forgot" ? "Yenileme bağlantısı iste" : mode === "activate" ? "Hesabı etkinleştir" : mode === "reset" ? "Parolayı yenile" : "Doğrula"}</button>
+      <button className={styles.primary} disabled={busy} type="submit">{busy ? "İşlem sürüyor…" : mode === "login" ? "Giriş yap" : mode === "enroll" ? "Anahtarı hazırla" : mode === "forgot" ? "Yenileme bağlantısı iste" : mode === "activate" ? "Parolamı oluştur" : mode === "reset" ? "Parolayı yenile" : "Doğrula"}</button>
     </form>}
     {mode === "login" && <button className={styles.link} onClick={() => changeMode("forgot")} disabled={busy}>Parolamı unuttum</button>}
+    {mode === "login" && <p className={styles.setupHelp}>İlk girişiniz mi? Önce davet bağlantısını açıp hesabınızın ilk parolasını oluşturun.</p>}
     {mode === "totp" && !secret && <button className={styles.link} onClick={() => changeMode("recovery")} disabled={busy}>Kurtarma kodu kullan</button>}
     {mode === "recovery" && <button className={styles.link} onClick={() => changeMode("totp")} disabled={busy}>Doğrulama uygulamasını kullan</button>}
     {mode === "forgot" && <button className={styles.link} onClick={() => changeMode("login")} disabled={busy}>Girişe dön</button>}

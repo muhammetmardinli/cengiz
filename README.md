@@ -70,7 +70,7 @@ npm.cmd run dev
 
 Giriş: <http://127.0.0.1:3000/yonetim/giris>. İlk sahibin davet bağlantısı `local-data/auth-mail` altında, Git dışında ve daraltılmış Windows erişimiyle saklanır. Davet bağlantısını açıp en az 12 karakterlik parolanızı belirleyin; girişten sonra doğrulama uygulamasını kurup kurtarma kodlarını güvenli saklayın. Yerel yakalayıcı gerçek e-posta göndermez. Mevcut sahip veya geçerli sahip daveti varsa bootstrap ikinci sahip oluşturmaz.
 
-Kullanıcının verdiği kimlikle ilk davet hazırlandı; kişisel parola ve MFA kurulumu kullanıcı tarafından tamamlanır. Bu bilgisayarda `local-data/owner-activation.html` davet için özel kısayoldur. Token/parola/anahtar dosyalarını paylaşmayın veya Git'e eklemeyin. `auth:status` aktif sahip, MFA ve bekleyen davet sayısını gösterir. `AUTH_SECRET`, `APP_ORIGIN`, `STORE_CODE` ve `AUTH_MAIL_MODE` ayarları `auth:init` ile hazırlanır. Yerel yakalayıcı uzak alan adına açılmaz; gerçek gönderici IP-06'da bağlanacak.
+Kullanıcının verdiği kimlikle ilk davet hazırlandı; kişisel parola ve MFA kurulumu kullanıcı tarafından tamamlanır. Bu bilgisayarda `local-data/Ilk-parolami-olustur.url` dosyasını Dosya Gezgini'nde çift tıklamak doğrudan ilk parola ekranını açar; `local-data/owner-activation.html` aynı davet için diğer kısayoldur. Normal giriş sayfasındaki parola alanı, hesap etkinleştirilirken belirlenen parolayı ister. Etkinleştirme/kurtarma aşamasında Gmail'e ileti gönderilmez; bağlantılar yerel yakalayıcıdadır. Token/parola/anahtar dosyalarını paylaşmayın veya Git'e eklemeyin. `auth:status` aktif sahip, MFA ve bekleyen davet sayısını gösterir. `AUTH_SECRET`, `APP_ORIGIN`, `STORE_CODE` ve `AUTH_MAIL_MODE` ayarları `auth:init` ile hazırlanır. Yerel yakalayıcı uzak alan adına açılmaz; gerçek gönderici IP-06'da bağlanacak.
 
 Sunucu izinleri, kısa süreli yeniden doğrulama, oturum iptali, API sözleşmesi ve sürüm kararları [IP-05 güvenlik kaydındadır](Yönetim/ip05-security.md). Sonraki route/action, `@cengiz/auth` hizmetinin `requireStaff` kontrolünü kullanır.
 
@@ -84,7 +84,7 @@ npm.cmd run test
 npm.cmd run auth:test
 ```
 
-`test`, para çekirdeğinin birim testlerini ve üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. `auth:test` ve `db:test` gerçek yerel test PostgreSQL'i gerektirir. Teknik denemeler ayrıca yürütülür:
+`test`, para çekirdeğinin birim testlerini, React Strict Mode giriş başlangıcı testlerini ve üretim sunucusunda ana sayfa ile `/api/health` HTTP kontrollerini çalıştırır; önce `build` çalışmalıdır. Tek komutla uygulama kontrolleri için `npm.cmd run check` kullanılır. Yalnız giriş başlangıcı regresyon testleri `npm.cmd run test:auth-ui -w @cengiz/web` ile çalışır. `auth:test` ve `db:test` gerçek yerel test PostgreSQL'i gerektirir. Teknik denemeler ayrıca yürütülür:
 
 ```powershell
 npm.cmd run spike:ip03

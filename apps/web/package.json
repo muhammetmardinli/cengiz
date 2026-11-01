@@ -6,8 +6,9 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
-    "lint": "eslint src eslint.config.mjs",
-    "typecheck": "tsc --noEmit"
+    "lint": "eslint src tests eslint.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:auth-ui": "tsx --test tests/*.test.tsx"
   },
   "dependencies": {
     "@cengiz/auth": "0.1.0",
@@ -21,6 +22,8 @@
     "@types/react-dom": "19.3.0",
     "eslint": "10.14.0",
     "eslint-config-next": "16.4.3",
+    "happy-dom": "21.0.4",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }

@@ -25,4 +25,5 @@
 .sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #e1e7ed; padding: 12px 0; font-size: 13px; }
 .sessions small { display: block; margin-top: 4px; }
 .card footer { color: #718198; font-size: 11px; margin-top: 30px; text-align: center; }
+.setupHelp { border-top: 1px solid #e1e7ed; padding-top: 16px; font-size: 12px !important; }
 @media (max-width: 420px) { .page { padding: 16px; } .card { padding: 24px; } }

@@ -189,3 +189,17 @@ Güvenlik senaryoları: anonim/açık kayıt/Origin reddi; dört rol ve ayrı ma
 IP-03'te seçilen Better Auth 1.6.33, bu paketin npm taramasında bildirilen güvenlik açıkları nedeniyle 1.7.14'e yükseltildi. Opsiyonel SvelteKit peer çözümü 2.x'e sınırlandı ve eski Drizzle araç zincirinin esbuild'i 0.28.2'ye yönlendirildi. Üretim bulguları kapandı; uyumsuz minimatch 11 major geçişi zorlanmadı. Kaynak ve sınırlar IP-05 güvenlik belgesindedir.
 
 İlk MFA kurulumunda önceki yalnız parola oturumlarının iptal edilmesi ve MFA güvencesi olmayan oturumun gizli anahtarı alamaması da test edildi. Gerçek alıcıya ileti gönderilmedi; davet/kurtarma mesajları yerel yakalayıcıyla sınandı. Üretim göndericisi/outbox IP-06'da, panel çerçevesi IP-07'de, ayrıntılı ekip ekranı IP-08'de. Kişisel parolayı ve fiziksel doğrulama uygulamasını kullanıcı kurmalıdır; hesap etkinleşmiş gibi raporlanmadı. Bu adım tamamlanınca `auth:status` ve gerçek giriş ile IP-05 durum kaydı kapatılabilir. Test web sunucuları durduruldu; kullanıcı `npm.cmd run dev` ile giriş ekranını açabilir. IP-04 sağlayıcı denemesi H01 erişimi bekler; bağımsız IP-06 hazırdır.
+
+### IP-05 düzeltmesi — İlk parola ekranına geçiş
+
+1 Kasım 2026'da kullanıcı normal girişte parolasının olmadığını ve denemelerin geçersiz döndüğünü bildirdi. Gönderilen logda `User not found` var, davet kabul isteği yoktu. Gerçek DB kontrolünde aktif sahip 0, MFA 0 ve kullanılmamış/geçerli sahip daveti 1 bulundu. Davet bağlantısı ve kayıtlı rol/mağaza eşleşmesi değerleri göstermeden doğrulandı; mevcut kullanıcı parolası sıfırlanmadı veya tahmin edilmedi.
+
+Başlangıç effect'i fragment tokenını okuyup URL'den kaldırdıktan sonra React Strict Mode effect tekrarı normal oturum kontrolünü çalıştırabiliyordu. Sonuçta etkinleştirme/parola yenileme ekranı normal girişle eziliyordu. Gerçek React Strict Mode ve DOM testinde bu davranış **düzeltme öncesi 4/4 başarısızlıkla** yeniden üretildi; etkinleştirme ve reset ekranı `login` oluyordu, normal oturum iki kez kontrol ediliyordu.
+
+- Başlangıç akışı aynı mount içinde bir kez çalışır; token URL'den kaldırılırken doğru ekran korunur.
+- Etkinleştirme ekranı “İlk parolanızı oluşturun”, “Yeni parola” ve “Parolamı oluştur” metinleriyle düzenlendi. Normal girişe ilk davet adımı açıklaması eklendi.
+- `npm.cmd run test:auth-ui -w @cengiz/web`: düzeltme sonrası **4/4 geçti**; etkinleştirme, reset, anonim ve geçerli oturum başlangıcı sınandı. Bu testler kök `test`/`check` zincirine eklendi.
+- Web lint ve typecheck geçti. Yeni test bağımlılığı sonrası npm audit yüksek/kritik 0; önceki 15 orta düzey geliştirme aracı kaydı değişmedi.
+- Geçerli sahip daveti için yalnız bu bilgisayarda kullanılan `local-data/Ilk-parolami-olustur.url` Windows kısayolu hazırlandı. Git dışında ve `local-data` erişim sınırı altında; token çıktıya veya bu kayda eklenmedi.
+- Kullanıcı logundaki `data-extension-*` hydration farkı tarayıcı eklentisinin HTML'e eklediği alanları gösteriyor. Kök HTML'e genel uyarı gizleme eklenmedi. Bu oturumda uygulama içi tarayıcı listesi yine boştu; DOM regresyon testleri gerçek Chrome etkileşim testi olarak raporlanmaz.
+- `npm.cmd run check`: lint/typecheck, üretim build, 6 para testi, 4 yeni React başlangıç testi ve HTTP smoke geçti. Düzeltilmiş geliştirme uygulamasında giriş sayfası 200 ve korunan API 401/no-store olarak yeniden doğrulandı. Yerel sunucu, kullanıcının kişisel etkinleştirmeyi tamamlayabilmesi için açıldı.

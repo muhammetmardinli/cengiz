@@ -16,7 +16,7 @@
     "lint": "npm run lint -w @cengiz/web && npm run lint -w @cengiz/config && npm run lint -w @cengiz/db && npm run lint -w @cengiz/commerce && npm run lint -w @cengiz/auth && eslint scripts/*.mjs scripts/db/*.mjs scripts/spikes/*.mjs scripts/spikes/*.ts",
     "typecheck": "npm run typecheck -w @cengiz/web && npm run typecheck -w @cengiz/config && npm run typecheck -w @cengiz/db && npm run typecheck -w @cengiz/commerce && npm run typecheck -w @cengiz/auth && tsc -p scripts/spikes/tsconfig.json --noEmit",
     "build": "npm run build -w @cengiz/web",
-    "test": "npm run test -w @cengiz/commerce && node scripts/smoke-health.mjs",
+    "test": "npm run test -w @cengiz/commerce && npm run test:auth-ui -w @cengiz/web && node scripts/smoke-health.mjs",
     "env:check": "node scripts/check-env.mjs",
     "check": "npm run env:check && npm run lint && npm run typecheck && npm run build && npm run test",
     "db:init": "node scripts/db/local.mjs init",
