@@ -10,6 +10,8 @@ test("settings validate origins, fixed commerce context and public/private separ
   assert.equal(storeSettingsSchema.safeParse({ ...settings, currency: "USD" }).success, false);
   assert.equal(storeSettingsSchema.safeParse({ ...settings, modules: ["reports", "reports"] }).success, false);
   assert.equal(storeSettingsSchema.safeParse({ ...settings, secret: "unexpected" }).success, false);
+  assert.equal(storeSettingsSchema.safeParse({ ...settings, shipping: { ...settings.shipping, tariff: { ...settings.shipping.tariff, method: "unknown" } } }).success, false);
+  assert.equal(storeSettingsSchema.safeParse({ ...settings, shipping: { ...settings.shipping, tariff: { ...settings.shipping.tariff, method: "weight", weightTiers: [] } } }).success, false);
   const projection = publicStoreSettings({ ...settings, company: { legalName: "Private", taxNumber: "1234567890", taxOffice: "Private", address: "Private" }, contact: { email: "private@example.invalid", phone: "" } });
   for (const key of ["company", "contact", "allowedOrigins"]) assert.ok(!(key in projection));
   assert.ok(!JSON.stringify(projection).includes("Private"));
@@ -22,6 +24,21 @@ test("connection commands reject unsupported providers, modes and ambiguous secr
   assert.equal(connectionCommandSchema.safeParse({ ...base, provider: "unknown" }).success, false);
   assert.equal(connectionCommandSchema.safeParse({ ...base, connected: true }).success, false);
   assert.equal(connectionCommandSchema.safeParse({ ...base, credentials: { token: "unexpected" } }).success, false);
+});
+test("SMTP connection command accepts cPanel mailbox settings", () => {
+  const smtp = {
+    action: "connection.update",
+    kind: "email",
+    provider: "smtp",
+    mode: "live",
+    version: 0,
+    clearCredentials: false,
+    config: { sender: "bildirim@batmanlife.com", host: "batmanlife.com", port: "465", username: "bildirim@batmanlife.com" },
+    credentials: { password: "synthetic-password" },
+  };
+  assert.equal(connectionCommandSchema.safeParse(smtp).success, true);
+  assert.equal(connectionCommandSchema.safeParse({ ...smtp, config: { ...smtp.config, port: "999" } }).success, false);
+  assert.equal(connectionCommandSchema.safeParse({ ...smtp, config: { ...smtp.config, host: "" } }).success, false);
 });
 test("logo pipeline verifies actual images, limits pixels and removes metadata", async () => {
   const source = await sharp({ create: { width: 600, height: 300, channels: 3, background: "#2463a0" } }).jpeg().withMetadata({ exif: { IFD0: { Artist: "Synthetic fixture" } } }).toBuffer();

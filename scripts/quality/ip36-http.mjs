@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {mkdir,readFile,writeFile} from "node:fs/promises";
+const origin=process.env.STOREFRONT_TEST_ORIGIN??"http://127.0.0.1:3000";
+const get=path=>fetch(origin+path,{redirect:"manual",signal:AbortSignal.timeout(10000)});
+let ready=false;for(let i=0;i<40;i++){try{if((await get("/api/health")).ok){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,500));}assert.ok(ready,"Production server did not become ready");
+const health=await get("/api/health");assert.deepEqual(await health.json(),{status:"ok",service:"web"});assert.equal(health.headers.get("cache-control"),"no-store");
+const anonymous=await get("/api/admin-notifications");assert.equal(anonymous.status,401);assert.match(anonymous.headers.get("cache-control"),/no-store/);
+const write=await fetch(origin+"/api/admin-notifications",{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"threshold",value:5}),signal:AbortSignal.timeout(10000)});assert.equal(write.status,401);assert.match(write.headers.get("cache-control"),/no-store/);
+const products=await get("/yonetim/urunler");assert.ok([302,303,307].includes(products.status));
+const login=await get("/yonetim/giris");assert.equal(login.status,200);assert.match(login.headers.get("content-security-policy"),/nonce-/);
+const result={at:new Date().toISOString(),buildId:(await readFile("apps/web/.next/BUILD_ID","utf8")).trim(),checks:5,passed:true,scope:"Actual production HTTP health, anonymous notification GET/POST, protected catalogue and login CSP; authenticated behavior tested separately in DB and controlled HTTP/UI tests"};await mkdir("test/ip36",{recursive:true});await writeFile("test/ip36/http.json",JSON.stringify(result,null,2));console.log(JSON.stringify(result));

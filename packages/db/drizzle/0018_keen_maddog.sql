@@ -1,0 +1,3 @@
+ALTER TABLE "order_items" ADD CONSTRAINT "order_items_quantity_valid" CHECK ("order_items"."quantity" BETWEEN 1 AND 1000);--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_states_valid" CHECK ("orders"."status" IN ('pending','confirmed','cancelled') AND "orders"."payment_status" IN ('pending','paid','failed','review','refunded') AND "orders"."fulfillment_status" IN ('unfulfilled','preparing','fulfilled','cancelled') AND "orders"."shipping_status" IN ('pending','shipped','delivered','returned') AND "orders"."refund_status" IN ('none','partial','full'));--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_amount_valid" CHECK ("orders"."currency" = 'TRY' AND "orders"."payable_minor" >= 0);

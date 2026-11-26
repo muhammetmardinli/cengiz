@@ -97,6 +97,24 @@ test("IP-05 gerçek DB üzerinde yönetici güvenliği", async (t) => {
       assert.equal((await owner.call("auth", "two-factor/get-totp-uri", { password })).status, 403);
       await client.db.insert(staffSessionAssurance).values({ sessionId: current.sessionId, factor: "totp" });
     });
+    await t.test("IP-30: full pool transaction rechecks reuse signed proof and still enforce current MFA", async () => {
+      const requests = Array.from({ length: 5 }, () => owner.headers());
+      for (const headers of requests) await service.requireStaff(headers);
+      let entered = 0; let release!: () => void; const ready = new Promise<void>(done => { release = done; });
+      await Promise.all(requests.map(headers => client.db.transaction(async tx => {
+        if (++entered === 5) release(); await ready;
+        const identity = await service.requireStaff(headers, undefined, store.id, tx);
+        assert.equal(identity.email, ownerEmail);
+      })));
+      const headers = owner.headers(), identity = await service.requireStaff(headers); const rollback = Error("rollback assurance check");
+      await assert.rejects(client.db.transaction(async tx => {
+        await tx.delete(staffSessionAssurance).where(eq(staffSessionAssurance.sessionId, identity.sessionId));
+        await assert.rejects(service.requireStaff(headers, undefined, store.id, tx), /MFA_REQUIRED/);
+        throw rollback;
+      }), error => error === rollback);
+      headers.set("cookie", "invalid=changed");
+      await assert.rejects(client.db.transaction(tx => service.requireStaff(headers, undefined, store.id, tx)), /AUTHENTICATION_REQUIRED/);
+    });
     await t.test("davetle eleman etkinleşir; rol yükseltme ve finans izinleri reddedilir", async () => {
       assert.equal((await owner.call("admin", "invitations", { email: employeeEmail, name: "Eleman", role: "employee" })).status, 201);
       const token = tokenFromLastMail();

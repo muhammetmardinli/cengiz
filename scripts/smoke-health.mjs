@@ -60,7 +60,9 @@ try {
 
   const home = await fetch(baseUrl);
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /E-ticaret altyapısı/);
+  const homeHtml = await home.text();
+  assert.match(homeHtml, /id="sf-main"/);
+  assert.match(homeHtml, /role="search"/);
 
   console.log(`HTTP smoke geçti: ana sayfa ve /api/health (${baseUrl})`);
 } finally {

@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-09T19:33:32.830Z",
+  "buildId": "WQSp8O46_Su4SEbZx_UMN",
+  "passed": true,
+  "checks": [
+    "live moving strip, footer wave and mobile search present",
+    "six-second wave, motion controls and reduced-motion CSS",
+    "actual public product SSR metadata, Product/Offer, Organization, BreadcrumbList and responsive images",
+    "public bounded suggestions without internal fields",
+    "search validation and protected SEO audit",
+    "HTTPS production policy: canonical, filtered/search noindex and genuine invalid-page 404",
+    "HTTPS sitemap only contains current public canonical URLs",
+    "robots permits real pagination and blocks private routes"
+  ],
+  "productsChecked": 1,
+  "sitemapURLsChecked": 3,
+  "httpsPolicyTest": "local child process with APP_ORIGIN=https://localhost; no DNS, deployment or provider calls",
+  "browserVisualTest": false
+}

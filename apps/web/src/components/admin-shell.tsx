@@ -1,4 +1,5 @@
 "use client";
+import { AdminNotifications } from "./admin-notifications";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -27,10 +28,12 @@ function Sidebar({ context, onNavigate }: { context: AdminContext; onNavigate?: 
 
 function PanelSearch({ context, onNavigate, mobile = false }: { context: AdminContext; onNavigate?: () => void; mobile?: boolean }) {
   const router = useRouter(); const [query, setQuery] = useState(""); const [debounced, setDebounced] = useState(""); const [open, setOpen] = useState(false); const [active, setActive] = useState(-1);
+  const [recordMatches, setRecordMatches] = useState<{ path: string; label: string; icon: "search" }[]>([]);
   const input = useRef<HTMLInputElement>(null);
-  const matches = debounced.trim().length < 2 ? [] : allDestinations.filter((item) => context.permissions.includes(item.permission) && moduleEnabled(item.path, context.modules) && item.label.toLocaleLowerCase("tr-TR").includes(debounced.trim().toLocaleLowerCase("tr-TR"))).slice(0, 5);
+  const matches = debounced.trim().length < 2 ? [] : [...allDestinations.filter((item) => context.permissions.includes(item.permission) && moduleEnabled(item.path, context.modules) && item.label.toLocaleLowerCase("tr-TR").includes(debounced.trim().toLocaleLowerCase("tr-TR"))).slice(0, 5), ...recordMatches].slice(0, 10);
   const listId = mobile ? "mobile-panel-search-results" : "panel-search-results";
   useEffect(() => { const timer = setTimeout(() => setDebounced(query), 300); return () => clearTimeout(timer); }, [query]);
+  useEffect(() => { if (debounced.trim().length < 2) return; const controller = new AbortController(); void fetch(`/api/admin-search?q=${encodeURIComponent(debounced)}`, { signal: controller.signal, cache: "no-store" }).then(async response => { if (response.ok) setRecordMatches((await response.json() as { path: string; title: string; kind: string }[]).map(item => ({ path: item.path, label: `${item.kind}: ${item.title}`, icon: "search" }))); }).catch(() => {}); return () => controller.abort(); }, [debounced]);
   const navigate = (path: string) => { setOpen(false); setQuery(""); setDebounced(""); onNavigate?.(); router.push(path); };
   function search(event: FormEvent) { event.preventDefault(); setDebounced(query); setOpen(true); setActive(-1); }
   return <form className={`admin-search ${mobile ? "admin-search--mobile" : ""}`} role="search" onSubmit={search} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
@@ -39,14 +42,15 @@ function PanelSearch({ context, onNavigate, mobile = false }: { context: AdminCo
       if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true); setActive((index) => matches.length ? (index + (event.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length : -1); }
       if (event.key === "Enter" && open && active >= 0 && matches[active]) { event.preventDefault(); navigate(matches[active].path); }
     }} /><button type="submit">Ara</button></div>
-    {open && <div className="admin-search__results"><p>Kayıt araması henüz açık değil. Panel sayfalarında arayabilirsiniz.</p><div id={listId} role="listbox" aria-label="Panel sayfaları">{debounced.trim().length < 2 ? <p>En az iki karakter yazın.</p> : matches.length ? matches.map((item, index) => <button type="button" role="option" id={`${listId}-${index}`} aria-selected={active === index} key={item.path} onClick={() => navigate(item.path)}><Icon name={item.icon} /><span>{item.label}</span><Icon name="arrow" size={16} /></button>) : <p role="status">Bu aramayla eşleşen sayfa bulunamadı.</p>}</div></div>}
+    {open && <div className="admin-search__results"><div id={listId} role="listbox" aria-label="Panel ve kayıt sonuçları">{debounced.trim().length < 2 ? <p>En az iki karakter yazın.</p> : matches.length ? matches.map((item, index) => <button type="button" role="option" id={`${listId}-${index}`} aria-selected={active === index} key={item.path} onClick={() => navigate(item.path)}><Icon name={item.icon} /><span>{item.label}</span><Icon name="arrow" size={16} /></button>) : <p role="status">Eşleşen sayfa veya kayıt bulunamadı.</p>}</div></div>}
   </form>;
 }
 
 function Shell({ context, children }: { context: AdminContext; children: ReactNode }) {
   const pathname = usePathname(); const router = useRouter(); const notify = useToast();
-  const [surface, setSurface] = useState<"navigation" | "search" | "notifications" | "help" | null>(null);
-  const [notificationTab, setNotificationTab] = useState("unread"); const [expired, setExpired] = useState(false); const [connectionError, setConnectionError] = useState(false); const [signingOut, setSigningOut] = useState(false);
+  const productEditorOpen = /^\/yonetim\/urunler\/(?:yeni|[0-9a-f-]{36})$/i.test(pathname);
+  const [surface, setSurface] = useState<"navigation" | "search" | "help" | null>(null);
+  const [expired, setExpired] = useState(false); const [connectionError, setConnectionError] = useState(false); const [signingOut, setSigningOut] = useState(false);
   useEffect(() => {
     const controller = new AbortController(); let busy = false;
     const check = async () => {
@@ -80,10 +84,10 @@ function Shell({ context, children }: { context: AdminContext; children: ReactNo
     <div className="admin-workspace"><header className="admin-toolbar">
       <Button variant="icon" className="admin-menu-toggle" aria-label="Yönetim menüsünü aç" aria-haspopup="dialog" onClick={() => setSurface("navigation")}><Icon name="menu" /></Button>
       <span className="admin-mobile-title">Mağaza Yönetimi</span>
-      {context.permissions.includes("products.write") && <Link prefetch={false} href="/yonetim/urunler/yeni" className={`${buttonClass("primary")} admin-add-product`}><Icon name="plus" size={18} />Ürün ekle</Link>}
+      {context.permissions.includes("products.write") && (productEditorOpen ? <button type="submit" form="product-editor-form" className={`${buttonClass("primary")} admin-add-product admin-editor-save`}>Kaydet</button> : <Link prefetch={false} href="/yonetim/urunler/yeni" className={`${buttonClass("primary")} admin-add-product`}><Icon name="plus" size={18} />Ürün ekle</Link>)}
       <div className="admin-desktop-search"><PanelSearch context={context} /></div>
       <div className="admin-toolbar__end"><Button variant="icon" className="admin-mobile-search" aria-label="Panelde ara" aria-haspopup="dialog" onClick={() => setSurface("search")}><Icon name="search" /></Button>
-        <Button variant="icon" aria-label="Bildirimleri aç" aria-haspopup="dialog" onClick={() => setSurface("notifications")}><Icon name="bell" /></Button>
+        <AdminNotifications key={`${context.storeId}:${context.email}:${context.role}:${context.permissions.join(",")}`} onOpen={() => setSurface(null)} />
         <span className="admin-language" lang="tr"><Icon name="globe" size={17} />Türkçe</span>
         <div className="admin-quick-tools"><Dropdown label="Hızlı erişim" trigger={<Icon name="tools" />}>{quickLinks.map((item) => <Link prefetch={false} role="menuitem" href={item.path} key={item.path}><Icon name={item.icon} />{item.label}</Link>)}</Dropdown></div>
         <Dropdown label="Hesap menüsü" trigger={<><span className="admin-avatar">{initials(context.name)}</span><span className="admin-user-label">{context.name}</span><Icon name="down" size={14} /></>}><div className="ui-dropdown__caption">{context.email}<br />{roleLabels[context.role]}</div><Link prefetch={false} role="menuitem" href="/yonetim/giris?security=1"><Icon name="users" />Hesabım</Link><Link prefetch={false} role="menuitem" href="/yonetim/giris?security=1"><Icon name="lock" />Güvenlik ve oturumlar</Link>{context.permissions.includes("providers.manage") && <Link prefetch={false} role="menuitem" href="/yonetim/ayarlar"><Icon name="settings" />Mağaza ayarları</Link>}<button role="menuitem" onClick={() => setSurface("help")}><Icon name="help" />Yardım</button><button role="menuitem" onClick={() => void logout()} disabled={signingOut}><Icon name="logout" />{signingOut ? "Çıkış yapılıyor…" : "Çıkış yap"}</button></Dropdown>
@@ -94,8 +98,8 @@ function Shell({ context, children }: { context: AdminContext; children: ReactNo
     <footer className="admin-footer"><span>Mağaza Yönetimi</span><span>Türkçe · TRY · Türkiye saati</span></footer></div>
     <Dialog open={surface === "navigation"} onClose={() => setSurface(null)} title="Yönetim menüsü" variant="drawer" side="left"><Sidebar context={context} key={pathname} onNavigate={() => setSurface(null)} />{context.permissions.includes("products.write") && <Link prefetch={false} href="/yonetim/urunler/yeni" className={buttonClass("primary")} onClick={() => setSurface(null)}><Icon name="plus" />Ürün ekle</Link>}</Dialog>
     <Dialog open={surface === "search"} onClose={() => setSurface(null)} title="Panelde ara" variant="drawer"><PanelSearch context={context} mobile onNavigate={() => setSurface(null)} /></Dialog>
-    <Dialog open={surface === "notifications"} onClose={() => setSurface(null)} title="Bildirimler" variant="drawer"><div className="admin-segments" role="group" aria-label="Bildirim filtresi"><Button aria-pressed={notificationTab === "unread"} variant={notificationTab === "unread" ? "primary" : "ghost"} onClick={() => setNotificationTab("unread")}>Okunmamış</Button><Button aria-pressed={notificationTab === "all"} variant={notificationTab === "all" ? "primary" : "ghost"} onClick={() => setNotificationTab("all")}>Tümü</Button></div><DataState title="Bildirimler hazırlanıyor"><p>Bildirim merkezi açıldığında size ait yeni bildirimler burada görünecek.</p></DataState></Dialog>
-    <Dialog open={surface === "help"} onClose={() => setSurface(null)} title="Yardım"><div className="admin-help"><Badge tone="info">Panel başlangıcı</Badge><p>Menüden yetkiniz olan alanlara geçebilirsiniz. Hazırlanan modüller, açılan sayfada belirtilir.</p><p>Örnek görünümdeki satış ve ürün bilgileri mağazanızın gerçek kayıtları değildir.</p><Link prefetch={false} href="/yonetim/giris?security=1">Hesap güvenliğini ve açık oturumları incele</Link><Button variant="primary" onClick={() => setSurface(null)}>Görünüme dön</Button></div></Dialog>
+
+    <Dialog open={surface === "help"} onClose={() => setSurface(null)} title="Yardım"><div className="admin-help"><Badge tone="info">Yönetici yardımı</Badge><p>İşlemler için ilgili menüye geçin. Destek yanıtlarının teslim durumunu destek talebinde izleyin.</p><Link prefetch={false} href="/yonetim/giris?security=1">Hesap güvenliğini ve açık oturumları incele</Link><Button variant="primary" onClick={() => setSurface(null)}>Görünüme dön</Button></div></Dialog>
   </div>;
 }
 export function AdminShell({ context, children }: { context: AdminContext; children: ReactNode }) { return <ToastProvider><Shell key={JSON.stringify([context.storeId, context.email, context.name, context.role, context.permissions, context.settingsVersion])} context={context}>{children}</Shell></ToastProvider>; }

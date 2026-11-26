@@ -1,0 +1,10 @@
+{
+  "name": "@cengiz/promotions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/service.ts", "./runtime": "./src/runtime.ts", "./engine": "./src/engine.ts", "./expiry": "./src/expiry.ts", "./settlement": "./src/settlement.ts" },
+  "scripts": { "lint": "eslint src tests", "typecheck": "tsc --noEmit", "test": "tsx --test tests/engine.test.ts", "test:db": "tsx --test tests/service.test.ts" },
+  "dependencies": { "@cengiz/auth": "0.1.0", "@cengiz/catalog": "0.1.0", "@cengiz/commerce": "0.1.0", "@cengiz/config": "0.1.0", "@cengiz/db": "0.1.0", "drizzle-orm": "0.45.4", "zod": "4.6.7" },
+  "devDependencies": { "@types/node": "24.19.2", "tsx": "4.23.15", "typescript": "5.9.3" }
+}

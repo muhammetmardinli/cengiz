@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-09T20:14:54.651Z",
+  "buildId": "9zrxovGaXWg5HGMqPkE9_",
+  "passed": true,
+  "checks": [
+    "live moving strip, footer wave and mobile search present",
+    "six-second wave, motion controls and reduced-motion CSS",
+    "actual public product SSR metadata, Product/Offer, Organization, BreadcrumbList and responsive images",
+    "public bounded suggestions without internal fields",
+    "search validation and protected SEO audit",
+    "HTTPS production policy: canonical, filtered/search noindex and genuine invalid-page 404",
+    "HTTPS sitemap only contains current public canonical URLs",
+    "robots permits real pagination and blocks private routes",
+    "permanent home category discovery area in real SSR",
+    "category/collection/product administration remains protected",
+    "bulk mutation rejects anonymous and foreign-Origin requests"
+  ],
+  "productsChecked": 2,
+  "sitemapURLsChecked": 3,
+  "httpsPolicyTest": "local child process with APP_ORIGIN=https://localhost; no DNS, deployment or provider calls",
+  "browserVisualTest": false
+}

@@ -8,8 +8,9 @@ import { test } from "node:test";
 import { eq, sql } from "drizzle-orm";
 import { PgBoss } from "pg-boss";
 import { loadDatabaseUrls, projectRoot } from "@cengiz/config";
-import { createDatabaseClient, stores, integrationOutbox, integrationEffects, staffInvitations } from "@cengiz/db";
+import { createDatabaseClient, stores, integrationOutbox, integrationEffects, staffInvitations, taxClasses, products, productVariants, inventoryBalances, inventoryReservations, inventoryReservationItems, inventoryMovements, promotions, promotionReservations, promotionUsageEvents } from "@cengiz/db";
 import { createStaffService } from "@cengiz/auth";
+import { createInventoryService } from "@cengiz/catalog/inventory";
 import { createPublisher, localMailbox, IntegrationError, queueName, queuePolicy, type MailProvider } from "@cengiz/integrations";
 import { startIntegrationWorker } from "../src/worker";
 
@@ -28,6 +29,7 @@ test("IP-06 real PostgreSQL transaction, retry and process-death guarantees", { 
   let publisher: Awaited<ReturnType<typeof createPublisher>> | undefined;
   let worker: Awaited<ReturnType<typeof startIntegrationWorker>> | undefined; let child: ChildProcess | undefined;
   const [store] = await client.db.insert(stores).values({ code: schema, name: "Synthetic IP06" }).returning();
+  const stockTaxId = randomUUID(), stockProductId = randomUUID(), stockVariantId = randomUUID();
   const message = { kind: "probe" as const, to: "queue@example.invalid", name: "Synthetic", url: "http://127.0.0.1:3000/#synthetic-private-token" };
   const enqueue = (dedupe = randomUUID()) => client.db.transaction((tx) => publisher!.enqueueMail(tx, { storeId: store.id, correlationId: randomUUID(), idempotencyKey: dedupe, message }));
   const event = async (id: string) => (await client.db.select().from(integrationOutbox).where(eq(integrationOutbox.id, id)))[0];
@@ -62,6 +64,29 @@ test("IP-06 real PostgreSQL transaction, retry and process-death guarantees", { 
       assert.ok(!JSON.stringify(data.rows).includes("synthetic-private-token"));
       worker = await start(); await until(() => event(ids[0]), (row) => row.status === "delivered");
       assert.equal((await client.db.select().from(integrationEffects).where(eq(integrationEffects.eventId, ids[0]))).length, 1);
+      await worker.stop(); worker = undefined;
+    });
+    await t.test("IP-12 worker startup releases an expired reservation after restart", async () => {
+      await client.db.insert(taxClasses).values({ id: stockTaxId, storeId: store.id, name: "Stock fixture", basisPoints: 2000 });
+      await client.db.insert(products).values({ id: stockProductId, storeId: store.id, title: "Worker stock", slug: "worker-stock", status: "published", taxClassId: stockTaxId });
+      await client.db.insert(productVariants).values({ id: stockVariantId, storeId: store.id, productId: stockProductId, sku: "WORKER-STOCK", values: [], combinationKey: "[]" });
+      await client.db.insert(inventoryBalances).values({ storeId: store.id, variantId: stockVariantId, physical: 1 });
+      const stock = createInventoryService({ client, storeId: store.id }); const reservationId = randomUUID();
+      await stock.reserve({ reservationId, sourceRef: `payment:${randomUUID()}`, expiresAt: new Date(Date.now() + 35 * 60_000), items: [{ variantId: stockVariantId, quantity: 1 }] });
+      await client.db.update(inventoryReservations).set({ expiresAt: new Date(Date.now() - 60_000) }).where(eq(inventoryReservations.id, reservationId));
+      worker = await start();
+      await until(async () => (await client.db.select({ status: inventoryReservations.status }).from(inventoryReservations).where(eq(inventoryReservations.id, reservationId)))[0].status, (status) => status === "expired", 15_000);
+      const [balance] = await client.db.select().from(inventoryBalances).where(eq(inventoryBalances.variantId, stockVariantId)); assert.equal(balance.reserved, 0); assert.equal(balance.physical, 1);
+      await worker.stop(); worker = undefined;
+    });
+    await t.test("IP-16 worker startup expires one coupon hold exactly once", async () => {
+      const [campaign] = await client.db.insert(promotions).values({ storeId: store.id, name: "Expired fixture", kind: "automatic", status: "active", rule: {}, startsAt: new Date(Date.now() - 60_000) }).returning();
+      const [hold] = await client.db.insert(promotionReservations).values({ storeId: store.id, promotionId: campaign.id, sourceRef: `checkout:${randomUUID()}`, ruleVersion: 1, snapshot: {}, discountMinor: 100n, expiresAt: new Date(Date.now() - 1000) }).returning();
+      worker = await start();
+      await until(async () => (await client.db.select({ status: promotionReservations.status }).from(promotionReservations).where(eq(promotionReservations.id, hold.id)))[0].status, (status) => status === "expired", 15_000);
+      await worker.stop(); worker = undefined;
+      worker = await start(); await new Promise((done) => setTimeout(done, 100));
+      assert.equal((await client.db.select().from(promotionUsageEvents).where(eq(promotionUsageEvents.reservationId, hold.id))).filter((event) => event.kind === "expired").length, 1);
       await worker.stop(); worker = undefined;
     });
     await t.test("actual invitation persists during mailbox outage, bounded retries then controlled recovery", async () => {
@@ -125,6 +150,7 @@ test("IP-06 real PostgreSQL transaction, retry and process-death guarantees", { 
     await migration.db.execute(sql`DELETE FROM integration_effects WHERE event_id IN (SELECT id FROM integration_outbox WHERE store_id=${store.id})`);
     await migration.db.execute(sql`DELETE FROM integration_outbox WHERE store_id=${store.id}`);
     await migration.db.execute(sql`DELETE FROM integration_requests WHERE store_id=${store.id}`);
+    for (const table of [promotionUsageEvents, promotionReservations, promotions, inventoryMovements, inventoryReservationItems, inventoryReservations, inventoryBalances, productVariants, products, taxClasses]) await migration.db.delete(table).where(eq(table.storeId, store.id));
     await migration.db.execute(sql`DELETE FROM audit_events WHERE store_id=${store.id}`);
     await migration.db.delete(staffInvitations).where(eq(staffInvitations.storeId, store.id));
     await migration.db.delete(stores).where(eq(stores.id, store.id));

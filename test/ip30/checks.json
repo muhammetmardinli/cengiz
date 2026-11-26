@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-09T14:39:40.425Z",
+  "results": [
+    {
+      "name": "environment",
+      "code": 0,
+      "testCount": 0,
+      "durationMs": 906,
+      "log": "local-data/ip30/checks/environment.log"
+    },
+    {
+      "name": "lint",
+      "code": 0,
+      "testCount": 0,
+      "durationMs": 191754,
+      "log": "local-data/ip30/checks/lint.log"
+    },
+    {
+      "name": "types",
+      "code": 0,
+      "testCount": 0,
+      "durationMs": 104225,
+      "log": "local-data/ip30/checks/types.log"
+    },
+    {
+      "name": "unit-and-http",
+      "code": 1,
+      "testCount": 79,
+      "durationMs": 161648,
+      "log": "local-data/ip30/checks/unit-and-http.log"
+    },
+    {
+      "name": "production-security-http",
+      "code": 1,
+      "testCount": 0,
+      "durationMs": 49106,
+      "log": "local-data/ip30/checks/production-security-http.log"
+    },
+    {
+      "name": "postgres",
+      "code": 0,
+      "testCount": 87,
+      "durationMs": 86214,
+      "log": "local-data/ip30/checks/postgres.log"
+    },
+    {
+      "name": "worker",
+      "code": 0,
+      "testCount": 9,
+      "durationMs": 71797,
+      "log": "local-data/ip30/checks/worker.log"
+    },
+    {
+      "name": "financial-concurrency",
+      "code": 0,
+      "testCount": 7,
+      "durationMs": 7309,
+      "log": "local-data/ip30/checks/financial-concurrency.log"
+    }
+  ],
+  "firstBatchExitCode": 1,
+  "recheckArtifact": "test/ip30/rechecks.json",
+  "automaticChecksPassedAfterTargetedRechecks": true,
+  "resolution": "79 unit assertions passed in the original run. The failed smoke and security HTTP portions passed after build completion and production server restart. Original command codes are retained."
+}

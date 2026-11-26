@@ -4,8 +4,28 @@
   "private": true,
   "description": "Kalıcı outbox, sağlayıcı sözleşmeleri ve güvenli yerel adaptörler.",
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./queue": "./src/queue.ts", "./runtime": "./src/runtime.ts" },
-  "scripts": { "lint": "eslint src tests", "typecheck": "tsc --noEmit", "test": "tsx --test tests/*.test.ts" },
-  "dependencies": { "@cengiz/config": "0.1.0", "@cengiz/db": "0.1.0", "drizzle-orm": "0.45.4", "pg-boss": "12.38.0", "zod": "4.6.7" },
-  "devDependencies": { "@types/node": "24.19.2", "typescript": "5.9.3", "tsx": "4.23.15" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./queue": "./src/queue.ts",
+    "./runtime": "./src/runtime.ts"
+  },
+  "scripts": {
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@cengiz/config": "0.1.0",
+    "@cengiz/db": "0.1.0",
+    "drizzle-orm": "0.45.4",
+    "nodemailer": "^7.0.10",
+    "pg-boss": "12.38.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/nodemailer": "^7.0.4",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
 }

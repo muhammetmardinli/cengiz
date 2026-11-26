@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm | 1.9 |
-| Tarih | 1 Kasım 2026 |
+| Sürüm | 2.0 |
+| Tarih | 2 Kasım 2026 |
 | Gereksinim temeli | [intent.md](intent.md), sürüm 1.4 |
-| Durum | IP-00–IP-03, IP-05/06 ve IP-08 doğrulandı; IP-07 yönetim çerçevesi uygulandı, görsel boyut matrisi incelemede; uzak sağlayıcı ve canlı satış henüz yapılmadı |
-| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.9, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md), [IP-06 işletim kaydı](ip06-operations.md), [IP-07 UI kaydı](ip07-ui.md), [IP-08 ayar kaydı](ip08-settings.md) ve [design.md](design.md) |
-| Güncel çalışma sırası | IP-04 hosting deneme erişimi bekliyor; IP-07 görsel matrisi açık, sonraki paket IP-09 ürün/fiyat/varyant; müşteri mağazası tasarımı IP-26'da tamamlanacak |
+| Durum | IP-00–IP-03, IP-05/06/08/11 doğrulandı; IP-09/10 önceki açık maddeleri izleniyor; IP-12/13/14/15/16 işlev ve DB testleri geçti, yeni ekranlar kullanıcı incelemesinde; IP-17 tüm alt paketleriyle doğrulandı; IP-15 Google gerçek testi H04 bekliyor; IP-16 checkout bağı IP-18'de; IP-07 boyut matrisi açık |
+| Hazır belgeler | `intent.md`, `roadmap.md`, [arch.md](arch.md) sürüm 0.9, [IP-03 kanıtı](ip03-technical-evidence.md), [IP-05 güvenlik kaydı](ip05-security.md), [IP-06 işletim kaydı](ip06-operations.md), [IP-07 UI kaydı](ip07-ui.md), [IP-08 ayar kaydı](ip08-settings.md), [IP-09 ürün](ip09-catalog.md), [IP-10 medya](ip10-media.md), [IP-11 gruplama](ip11-groups.md) ve [design.md](design.md) |
+| Güncel çalışma sırası | IP-27–29 ve ek IP-36–38 yerel uygulamaları tamamlandı. IP-38 ile gelişmiş arama/SEO, kayan şerit ve hızlı dalga dahil müşteri eksikleri uygulandı: [rapor](ip38-search-seo-motion.md). IP-30 bütünsel kabul açıkları, gerçek sağlayıcı/hosting kanıtları ve görsel kullanıcı kabulü korunur; IP-31 için yeni görev/yayın girdileri gerekir. |
 | Doğrulanmış girdiler | Önceki bütçe ≤$30/ay; yeni karşılaştırmalar TL; JS/TS/React ve Python; V1 Türkiye öncelikli, yurt dışı ertelenebilir |
 | Kesinleşmemiş alanlar | Yerel yönetilen hosting/DB, KDV dahil TL toplam ve kaynaklar, sağlayıcı hesapları, takvim/bakım; yabancı pazar V1 koşulu değil |
 
@@ -535,4 +535,12 @@ Tamamlanan: kapsam ve yönetici tasarım belgeleri; IP-00–IP-03 yerel temel ve
 
 Henüz yapılmayan: Gerçek sağlayıcı hesabı/ücretli deneme/satın alma, firma destek teyidi, tamamlanmış ticaret akışları, hizmet/kapasite/yedek testleri veya canlı dağıtım. Raporlanan fiyatlar ürün sayfası verileridir; performans ve hizmet kalitesi testi değildir.
 
-Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 gerçek sahip parola/MFA kurulumu, IP-06 worker/outbox ve IP-08 işletme/bağlantı/ekip ayarları doğrulandı. IP-07 çerçeve ve ortak bileşenler uygulandı; kullanıcı masaüstü/dar pencere görünümünü olumlu bildirdi. Bağlı Browser olmadığı için tam ekran boyutu/zoom matrisi açık; paket İncelemede. Yeni ayar/bağlantı/ekip sayfaları için de kullanıcı sorun bildirmedi. IP-09 ürün/fiyat/varyant geliştirmesinin teknik temeli hazır; açık görsel matris bu durumla kapanmış sayılmaz. IP-03/05/06/07/08 kanıtları ayrı kayıtlarda; müşteri mağazası tasarımı IP-26'da hazırlanır.
+Sıradaki sıralı IP-04 hosting denemesi H01 erişimi bekliyor. IP-05 gerçek sahip parola/MFA kurulumu, IP-06 worker/outbox ve IP-08 işletme/bağlantı/ekip ayarları doğrulandı. IP-07 çerçeve/ortak bileşenlerin geniş ekran ve zoom matrisi, IP-09 ürün/veri kayıtlarının önceki açık incelemesi ve IP-10 medya worker sertleştirmesi ayrı izlenir. IP-11 kategori, koleksiyon ve açık katalog sorgusu gerçek DB'de 500/1.000 ürünle sınandı; kullanıcı iki yönetim ekranını düzgün buldu ve paket doğrulandı. IP-12 stok hareketleri/rezervasyonlar gerçek DB, worker ve üretim erişim testlerinden geçti; ekranın kullanıcı görünüm incelemesi açık. IP-11 kayıtları IP-16/19 sipariş ve kampanya anlık kopyalarının ilerideki uçtan uca testinin yerine geçmez. Müşteri mağazası tasarımı IP-26'da hazırlanır.
+
+### 14 Kasım 2026 — Ana sayfa medya revizyonu
+
+Hero video altyapısı, yönetilebilir stil slaytları ve koleksiyon → kategori sırası eklendi. Ayrıntı ve test sınırları: [IP-39](ip39-home-media.md).
+
+### 14 Kasım 2026 — Ana sayfa / sosyal iletişim revizyonu
+
+Kullanıcının yarım kalan arayüz talebi kapsamında kategori alanı, gerçek yeni gelenler seçkisi, sağ alt WhatsApp ve footer sosyal simgeleri düzenlendi. Yönetim sosyal hesapları mevcut taslak/yayın sözleşmesine eklendi. Kapsam ve doğrulama: [IP-38 devam kaydı](ip38-catalog-ui-followup.md). Mevcut taslaklar ve işletme yayın tercihleri değiştirilmedi.

@@ -12,10 +12,9 @@ let runtimeClient: ReturnType<typeof createDatabaseClient> | undefined;
 let publisher: Awaited<ReturnType<typeof createPublisher>> | undefined;
 export function staffRuntime() {
   instance ??= (async () => {
-    const parsed = z.object({ AUTH_SECRET: z.string().regex(/^[a-f0-9]{64}$/), APP_ORIGIN: z.url(), STORE_CODE: z.string().min(1), AUTH_MAIL_MODE: z.literal("local-capture") }).safeParse(serverEnvironment());
+    const parsed = z.object({ AUTH_SECRET: z.string().regex(/^[a-f0-9]{64}$/), APP_ORIGIN: z.url(), STORE_CODE: z.string().min(1), AUTH_MAIL_MODE: z.enum(["local-capture", "smtp"]) }).safeParse(serverEnvironment());
     if (!parsed.success) throw new Error("Kimlik ortamı geçersiz; npm run auth:init çalıştırın");
     const env = parsed.data;
-    if (!["127.0.0.1", "localhost"].includes(new URL(env.APP_ORIGIN).hostname)) throw new Error("Yerel posta yakalayıcısı yalnız yerel adreste çalışır; üretim göndericisi henüz yapılandırılmadı");
     runtimeClient = createDatabaseClient("development");
     const [store] = await runtimeClient.db.select({ id: stores.id }).from(stores).where(eq(stores.code, env.STORE_CODE));
     if (!store) throw new Error("Yapılandırılmış mağaza bulunamadı");

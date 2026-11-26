@@ -4,7 +4,7 @@ import { z } from "zod";
 import sharp from "sharp";
 import { AccessError, createStaffService } from "@cengiz/auth";
 import { createDatabaseClient, stores, storeConfigVersions, storeConnections, storeLogos, auditEvents, integrationOutbox, integrationEffects } from "@cengiz/db";
-import { connectionCommandSchema, initialStoreSettings, publicStoreSettings, settingsCommandSchema, storeSettingsSchema } from "@cengiz/config/store";
+import { connectionCommandSchema, defaultShippingSettings, initialStoreSettings, publicStoreSettings, settingsCommandSchema, storeSettingsSchema } from "@cengiz/config/store";
 import { decryptPayload, encryptPayload, fileReferenceSchema, type FileStorage } from "@cengiz/integrations";
 import type { SettingsSnapshot, ChecklistItem, ConnectionView, SystemView } from "./contracts";
 type Client = ReturnType<typeof createDatabaseClient>;
@@ -30,12 +30,14 @@ export function createSettingsService(options: { client: Client; staff: ReturnTy
     const [record] = await db.select({ store: stores, public: storeConfigVersions.publicSettings, private: storeConfigVersions.privateSettings }).from(stores).leftJoin(storeConfigVersions, and(eq(storeConfigVersions.storeId, stores.id), eq(storeConfigVersions.version, stores.configVersion))).where(eq(stores.id, storeId));
     if (!record) throw new AccessError("RESOURCE_FORBIDDEN");
     const publicValues = { ...(record.public ?? {}) }; delete publicValues.schemaVersion;
-    const settings = record.public?.schemaVersion === 1 ? storeSettingsSchema.parse({ ...publicValues, ...record.private, name: record.store.name }) : initialStoreSettings(record.store.name, baseURL);
+    const settings = record.public?.schemaVersion === 1 ? storeSettingsSchema.parse({ ...publicValues, ...record.private, shipping: record.private?.shipping ?? defaultShippingSettings, name: record.store.name }) : initialStoreSettings(record.store.name, baseURL);
+    const connections = await db.select().from(storeConnections).where(eq(storeConnections.storeId, storeId));
+    const shippingConnection = connections.find((item) => item.kind === "shipping"); const manualShipping = shippingConnection?.provider === "manual" && !!shippingConnection.publicConfig.carrier;
     const checklist: ChecklistItem[] = [
       { id: "company", label: "İşletme ve iletişim bilgileri", complete: !!(settings.company.legalName && settings.company.taxNumber && settings.company.address && settings.contact.email), detail: "Firma, vergi, adres ve iletişim alanları doldurulmalı; kimlik/vergi doğrulaması yapıldığı anlamına gelmez.", href: "/yonetim/ayarlar" },
       { id: "payment", label: "Ödeme doğrulaması", complete: false, detail: "Sağlayıcı test ödemesi, bildirim ve iade akışları henüz doğrulanmadı.", href: "/yonetim/ayarlar/baglantilar" },
       { id: "email", label: "Gerçek e-posta teslimi", complete: false, detail: "Şu an yalnız yerel posta kutusu kullanılıyor; gerçek gönderici doğrulanmadı.", href: "/yonetim/ayarlar/baglantilar" },
-      { id: "shipping", label: "Kargo ve gönderim yöntemi", complete: false, detail: "Gönderi operasyonu henüz kullanıma açık değil.", href: "/yonetim/ayarlar/baglantilar" },
+      { id: "shipping", label: "Kargo ve gönderim yöntemi", complete: manualShipping, detail: manualShipping ? "Manuel paket, gönderi ve operatör takip girişi açık; otomatik etiket ve taşıyıcı takibi desteklenmiyor." : "Manuel veya doğrulanmış taşıyıcı yöntemi yapılandırılmalı.", href: "/yonetim/ayarlar/baglantilar" },
       { id: "legal", label: "Yayımlanmış yasal içerikler", complete: false, detail: "Sözleşme sürümleri ve yayın kayıtları henüz oluşturulmadı.", href: "/yonetim/icerik" },
       { id: "publication", label: "Alan adı ve yayın kontrolü", complete: false, detail: "Müşteri mağazası, barındırma, TLS ve kurtarma doğrulaması tamamlanmadı.", href: "/yonetim/ayarlar/sistem" },
     ];
@@ -53,7 +55,7 @@ export function createSettingsService(options: { client: Client; staff: ReturnTy
       }
       const actor = await staff.authorizeCritical(tx, headers, command, reauthToken, "providers.manage");
       const version = current.version + 1; const settings = command.settings;
-      await tx.insert(storeConfigVersions).values({ storeId, version, publicSettings: publicStoreSettings(settings), privateSettings: { company: settings.company, contact: settings.contact, allowedOrigins: settings.allowedOrigins } });
+      await tx.insert(storeConfigVersions).values({ storeId, version, publicSettings: publicStoreSettings(settings), privateSettings: { company: settings.company, contact: settings.contact, allowedOrigins: settings.allowedOrigins, shipping: settings.shipping } });
       await tx.update(stores).set({ name: settings.name, configVersion: version }).where(eq(stores.id, storeId));
       const fields = Object.keys(settings).filter((key) => JSON.stringify(settings[key as keyof typeof settings]) !== JSON.stringify(current.settings[key as keyof typeof settings])).join(",");
       await audit(tx, actor.userId, "settings.updated", storeId, correlationId, { fields, previousVersion: String(current.version), version: String(version) });
@@ -65,12 +67,14 @@ export function createSettingsService(options: { client: Client; staff: ReturnTy
     return (["email", "payment", "shipping"] as const).map((kind) => {
       const record = records.find((entry) => entry.kind === kind);
       const provider = record?.provider ?? (kind === "email" ? "local-mailbox" : "not-configured");
-      const requiredKeys = kind === "email" ? ["apiKey"] : kind === "payment" ? ["merchantKey", "merchantSalt"] : [];
+      const requiredKeys = kind === "email" ? provider === "smtp" ? ["password"] : provider === "resend" ? ["apiKey"] : [] : kind === "payment" ? ["merchantKey", "merchantSalt"] : [];
       const secrets = record?.secretEnvelope ? z.record(z.string(), z.string()).parse(decryptPayload(encryptionKey, `${storeId}:connection:${kind}:${record.version}`, record.secretEnvelope)) : {};
       const hasCredentials = requiredKeys.length > 0 && requiredKeys.every((key) => !!secrets[key]);
       const local = provider === "local-mailbox";
-      const complete = kind === "email" ? hasCredentials && !!record?.publicConfig.sender : kind === "payment" ? hasCredentials && !!record?.publicConfig.merchantId : provider === "manual" && !!record?.publicConfig.carrier;
-      return { kind, provider, mode: record?.mode ?? (kind === "payment" ? "test" : "local"), version: record?.version ?? 0, config: record?.publicConfig ?? (kind === "email" ? { sender: "" } : kind === "payment" ? { merchantId: "" } : { carrier: "" }), hasCredentials, secretFields: Object.fromEntries(requiredKeys.map((key) => [key, !!secrets[key]])), updatedAt: record?.updatedAt.toISOString() ?? null, status: local ? "local" : complete ? "saved_unverified" : "incomplete", lastCheckedAt: null, activeAdapter: kind === "email" ? "local-mailbox" : "not-configured", capabilities: kind === "email" ? [{ label: "Yerel yakalama", state: "local_only" }, { label: "Gönderici doğrulama / uzak teslim", state: "not_checked" }] : kind === "payment" ? ["Test ödemesi", "Ödeme bildirimi", "Para iadesi", "Mutabakat"].map((label) => ({ label, state: "not_checked" as const })) : ["Gönderi", "Etiket", "Takip"].map((label) => ({ label, state: "not_checked" as const })) };
+      const smtp = kind === "email" && provider === "smtp" && record?.mode !== "local" && !!record?.publicConfig.host && !!record.publicConfig.port && !!record.publicConfig.username && !!record.publicConfig.sender && hasCredentials;
+      const manual = kind === "shipping" && provider === "manual" && !!record?.publicConfig.carrier;
+      const paytrTest = kind === "payment" && provider === "paytr" && record?.mode === "test" && !!record.publicConfig.merchantId && hasCredentials;
+      return { kind, provider, mode: record?.mode ?? (kind === "payment" ? "test" : "local"), version: record?.version ?? 0, config: record?.publicConfig ?? (kind === "email" ? { sender: "" } : kind === "payment" ? { merchantId: "" } : { carrier: "" }), hasCredentials, secretFields: Object.fromEntries(requiredKeys.map((key) => [key, !!secrets[key]])), updatedAt: record?.updatedAt.toISOString() ?? null, status: local ? "local" : record ? "saved_unverified" : "incomplete", lastCheckedAt: null, activeAdapter: kind === "email" ? smtp ? "smtp" : "local-mailbox" : manual ? "manual" : paytrTest ? "paytr-test-ready" : "not-configured", capabilities: kind === "email" ? [{ label: "Yerel yakalama", state: "local_only" }, { label: "SMTP uzak teslim", state: smtp ? "not_checked" : "not_supported" }, { label: "Gönderici doğrulama", state: "not_checked" }] : kind === "payment" ? ["Test ödemesi", "Ödeme bildirimi", "Para iadesi", "Mutabakat"].map((label) => ({ label, state: "not_checked" as const })) : [{ label: "Manuel gönderi kaydı", state: "local_only" as const }, { label: "Etiket", state: "not_supported" as const }, { label: "Takip bağlantısı (operatör girişi)", state: "local_only" as const }] };
     });
   }
   async function saveConnection(headers: Headers, input: unknown, correlationId: string) {

@@ -8,7 +8,7 @@ import { IntegrationError } from "./contracts";
 export const maxUploadBytes = 10_000_000;
 export const fileReferenceSchema = z.object({
   storeId: z.uuid(), objectId: z.uuid(), version: z.number().int().min(1).max(1_000_000),
-  visibility: z.enum(["public", "private"]), contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
+  visibility: z.enum(["public", "private"]), contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf", "text/csv"]),
   bytes: z.number().int().min(1).max(maxUploadBytes), checksum: z.string().regex(/^[a-f0-9]{64}$/),
 }).strict();
 const refSchema = fileReferenceSchema;
@@ -19,6 +19,7 @@ export interface FileStorage {
   read(reference: FileReference, access: { storeId: string; allowPrivate: boolean }): Promise<Buffer>;
 }
 function headerMatches(bytes: Buffer, type: string) {
+  if (type === "text/csv") { try { return !bytes.includes(0) && new TextDecoder("utf-8", { fatal: true }).decode(bytes).includes(";"); } catch { return false; } }
   if (type === "application/pdf") return bytes.subarray(0, 5).toString() === "%PDF-";
   if (type === "image/jpeg") return bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
   if (type === "image/png") return bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
@@ -40,7 +41,7 @@ export function localFileStorage(directory: string): FileStorage {
     id: "local-files",
     async put(input) {
       if (!input.bytes.length || input.bytes.length > maxUploadBytes) throw new IntegrationError("FILE_TOO_LARGE");
-      if (input.visibility === "public" && input.contentType === "application/pdf") throw new IntegrationError("STORAGE_FORBIDDEN");
+      if (input.visibility === "public" && ["application/pdf", "text/csv"].includes(input.contentType)) throw new IntegrationError("STORAGE_FORBIDDEN");
       if (!headerMatches(input.bytes, input.contentType)) throw new IntegrationError("INVALID_PAYLOAD");
       const ref = refSchema.parse({ ...input, objectId: input.objectId ?? randomUUID(), bytes: input.bytes.length, checksum: createHash("sha256").update(input.bytes).digest("hex") });
       const path = await objectPath(ref);

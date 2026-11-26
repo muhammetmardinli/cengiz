@@ -1,3 +1,4 @@
+import "./catalog.css";
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin-shell";
 import { adminContext } from "@/lib/admin-session";

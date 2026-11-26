@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "@cengiz/ui/styles.css";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "E-ticaret Altyapısı",
-  description: "Yeniden kullanılabilir e-ticaret altyapısı geliştirme başlangıcı.",
+  title: "BatmanLife",
+  description: "BatmanLife kadın ve erkek giyim koleksiyonlarını keşfedin.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

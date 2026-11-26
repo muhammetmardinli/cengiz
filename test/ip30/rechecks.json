@@ -1,0 +1,36 @@
+{
+    "buildId":  "2mDmyWewO-q4UxI4Da_f-",
+    "results":  [
+                    {
+                        "code":  0,
+                        "name":  "catalog-lint-after-single-select",
+                        "log":  "local-data/ip30-last-catalog-lint.log"
+                    },
+                    {
+                        "code":  0,
+                        "name":  "production-start-and-health-home",
+                        "log":  "local-data/ip30-smoke-recheck.log"
+                    },
+                    {
+                        "code":  0,
+                        "name":  "production-security-http",
+                        "checks":  6,
+                        "log":  "local-data/ip30-http-recheck.log"
+                    },
+                    {
+                        "name":  "live-storefront-http",
+                        "code":  0,
+                        "pages":  22,
+                        "productPagesChecked":  0,
+                        "paymentReady":  false,
+                        "log":  "local-data/ip30-live-recheck.log"
+                    }
+                ],
+    "reason":  "Initial HTTP attempts overlapped a local rebuild. All unit assertions passed. After build completion the owned server was restarted and HTTP checks were repeated sequentially.",
+    "unit":  {
+                 "records":  79,
+                 "groups":  12,
+                 "failures":  0
+             },
+    "at":  "2026-11-09T14:38:46.5743286Z"
+}

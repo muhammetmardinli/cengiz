@@ -81,10 +81,11 @@ test("IP-08 real PostgreSQL settings, credentials, team and logo boundaries", { 
       const initial = await current(); assert.equal(initial.version, 1); assert.equal(initial.readyToPublish, false); assert.ok(initial.checklist.some((entry) => !entry.complete));
     });
     await t.test("actual TOTP reauthentication saves immutable private/public snapshots", async () => {
-      const initial = await current(); const command: SettingsCommand = { action: "settings.update", version: initial.version, settings: { ...initial.settings, name: "Brand A", modules: ["content"], company: { legalName: "Private company fixture", taxNumber: "1234567890", taxOffice: "Fixture", address: "Private address fixture" }, contact: { email: "business@example.invalid", phone: "+90 555 000 00 00" } } };
+      const initial = await current(); const command: SettingsCommand = { action: "settings.update", version: initial.version, settings: { ...initial.settings, name: "Brand A", modules: ["content"], company: { legalName: "Private company fixture", taxNumber: "1234567890", taxOffice: "Fixture", address: "Private address fixture" }, contact: { email: "business@example.invalid", phone: "+90 555 000 00 00" }, shipping: { ...initial.settings.shipping, tariff: { ...initial.settings.shipping.tariff, version: initial.settings.shipping.tariff.version + 1, method: "desi", desiTiers: [{ upTo: 5, amountMinor: "8900" }] } } } };
       const grant = await owner.call<{ token: string }>("admin", "reauthenticate", { command, password, code: fresh() }); assert.equal(grant.status, 200);
       assert.equal((await owner.call("settings", "", { command: { ...command, settings: { ...command.settings, name: "Tampered" } }, reauthToken: grant.data.token })).status, 401);
       assert.equal((await owner.call("settings", "", { command, reauthToken: grant.data.token })).status, 200);
+      const persisted = await current(); assert.equal(persisted.settings.shipping.tariff.method, "desi"); assert.equal(persisted.settings.shipping.tariff.version, 2);
       assert.equal((await owner.call("settings", "", { command, reauthToken: grant.data.token })).status, 409);
       const saved = await current(); assert.equal(saved.version, 2); assert.equal(saved.settings.name, "Brand A"); assert.ok(saved.checklist.find((entry) => entry.id === "company")!.complete); assert.equal(saved.readyToPublish, false);
       const [version] = await client.db.select().from(storeConfigVersions).where(and(eq(storeConfigVersions.storeId, store.id), eq(storeConfigVersions.version, 2)));

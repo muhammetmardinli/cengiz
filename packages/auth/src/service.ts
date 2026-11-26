@@ -26,7 +26,8 @@ const canonical = (value: unknown): string => {
 };
 const inviteInput = z.object({ email: z.email().max(254).transform((value) => value.toLowerCase()), name: z.string().trim().min(1).max(100), role: z.enum(roleNames) }).strict();
 const memberCommand = z.object({ action: z.literal("member.update"), memberId: z.uuid(), version: z.number().int().positive(), role: z.enum(roleNames), status: z.enum(["active", "disabled"]), permissions: z.array(z.string()).max(20) }).strict();
-const criticalCommand = z.union([memberCommand, settingsCommandSchema, connectionCommandSchema, revokeMemberSessionsSchema]);
+const refundCommand = z.object({ action: z.literal("refund.request"), orderId: z.uuid(), idempotencyKey: z.string().trim().min(8).max(160), items: z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int().min(1).max(1000) }).strict()).min(1).max(50), reason: z.string().trim().min(5).max(500), returnId: z.uuid().optional() }).strict();
+const criticalCommand = z.union([memberCommand, settingsCommandSchema, connectionCommandSchema, revokeMemberSessionsSchema, refundCommand]);
 const maskEmail = (email: string) => `${email.slice(0, 1)}***@${email.split("@")[1]}`;
 const deviceLabel = (agent: string | null) => {
   const system = /Android/i.test(agent ?? "") ? "Android" : /iPhone|iPad/i.test(agent ?? "") ? "iOS" : /Windows/i.test(agent ?? "") ? "Windows" : /Mac/i.test(agent ?? "") ? "macOS" : /Linux/i.test(agent ?? "") ? "Linux" : "Cihaz";
@@ -71,10 +72,15 @@ export function createStaffService(options: { client: Client; storeId: string; s
   };
   const lockStore = async (tx: Transaction) => { await tx.select({ id: stores.id }).from(stores).where(eq(stores.id, storeId)).for("update"); };
   const currentSession = (headers: Headers) => auth.api.getSession({ headers, query: { disableCookieCache: true } });
+  // Reuse only the signed session proof already checked on this request's Headers.
+  // The transaction below still reads session expiry, membership, verification and MFA.
+  const verifiedSessions = new WeakMap<Headers, { key: string; active: NonNullable<Awaited<ReturnType<typeof currentSession>>> }>();
 
   async function requireStaff(headers: Headers, permission?: Permission, resourceStoreId = storeId, db: Executor = client.db): Promise<Identity> {
     if (resourceStoreId !== storeId) throw new AccessError("RESOURCE_FORBIDDEN");
-    const active = await currentSession(headers);
+    const key = JSON.stringify([headers.get("cookie"), headers.get("authorization")]);
+    const checked = db === client.db ? undefined : verifiedSessions.get(headers);
+    const active = checked?.key === key ? checked.active : await currentSession(headers);
     if (!active) throw new AccessError("AUTHENTICATION_REQUIRED", 401);
     const [identity] = await db.select({ member: staffMembers, person: user, assurance: staffSessionAssurance }).from(staffMembers)
       .innerJoin(user, eq(user.id, staffMembers.userId))
@@ -85,6 +91,7 @@ export function createStaffService(options: { client: Client; storeId: string; s
     if (!identity.person.twoFactorEnabled || !identity.assurance) throw new AccessError("MFA_REQUIRED");
     const permissions = permissionsFor(identity.member.role as StaffRole, identity.member.permissions);
     if (permission && !permissions.has(permission)) throw new AccessError("PERMISSION_DENIED");
+    if (db === client.db) verifiedSessions.set(headers, { key, active });
     return { userId: active.user.id, sessionId: active.session.id, memberId: identity.member.id, name: identity.person.name, email: identity.person.email, role: identity.member.role as StaffRole, permissions };
   }
 

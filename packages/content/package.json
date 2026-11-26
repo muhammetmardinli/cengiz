@@ -1,0 +1,7 @@
+{
+  "name": "@cengiz/content", "version": "0.1.0", "private": true, "type": "module",
+  "exports": { ".": "./src/service.ts", "./runtime": "./src/runtime.ts", "./contracts": "./src/contracts.ts", "./storefront-contracts": "./src/storefront-contracts.ts", "./storefront": "./src/storefront.ts", "./storefront-runtime": "./src/storefront-runtime.ts" },
+  "scripts": { "lint": "eslint src tests", "typecheck": "tsc --noEmit", "test": "tsx --test tests/*.test.ts" },
+  "dependencies": { "@cengiz/auth": "0.1.0", "@cengiz/config": "0.1.0", "@cengiz/db": "0.1.0", "drizzle-orm": "0.45.4", "zod": "4.6.7" },
+  "devDependencies": { "@types/node": "24.19.2", "typescript": "5.9.3", "tsx": "4.23.15" }
+}

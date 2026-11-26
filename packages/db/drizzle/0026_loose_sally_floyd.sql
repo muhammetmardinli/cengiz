@@ -1,0 +1,2 @@
+CREATE INDEX "checkout_intent_cart_status_idx" ON "checkout_intents" USING btree ("store_id","cart_id","status");--> statement-breakpoint
+CREATE INDEX "orders_store_customer_created_idx" ON "orders" USING btree ("store_id","customer_id","created_at","id");

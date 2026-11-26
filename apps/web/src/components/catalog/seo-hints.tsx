@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link";
+export function SeoHints({title,description}:{title:string;description:string}){return <div className="catalog-seo-hints"><p>Arama görünümü: {title.trim()||"Başlık otomatik olarak içerik adından alınır."}</p><p>{description.trim()||"Açıklama boşsa yayımlanan içerikten türetilir."}</p>{title.length>60&&<small>Başlık {title.length} karakter. En önemli ifadeyi başa alın; arama görünümünde kısalabilir.</small>}{description.length>155&&<small>Açıklama {description.length} karakter; bazı ekranlarda kısalabilir.</small>}{/<[^>]*>|[\u0000-\u001f]/.test(title+description)&&<p role="status">SEO alanlarında düz, okunabilir metin kullanın.</p>}<Link href="/yonetim/icerik/seo">Yayımlanan içeriklerin SEO kontrolü →</Link></div>;}

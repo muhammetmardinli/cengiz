@@ -1,0 +1,1035 @@
+{
+  "at": "2026-11-09T12:40:32.246Z",
+  "scope": "Local service + real PostgreSQL + real file storage; excludes HTTP/Next rendering, provider latency and hosting capacity",
+  "targets": {
+    "catalogueP95Ms": 500,
+    "checkoutP95Ms": 1000,
+    "unexpectedErrorPercent": 1,
+    "acceptedSLA": false
+  },
+  "host": {
+    "platform": "win32",
+    "release": "10.0.19045",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "logicalCPUs": 8,
+    "totalMemoryBytes": 8358518784,
+    "node": "v24.19.0"
+  },
+  "phases": [
+    {
+      "products": 500,
+      "requestedSources": 2500,
+      "historyOrders": 10000,
+      "counts": {
+        "products": "500",
+        "variants": "4000",
+        "sources": "2508",
+        "orders": "10020"
+      },
+      "financial": {
+        "orders": 20,
+        "carts": 20,
+        "unexpected_paid": 0,
+        "amount_mismatches": 0,
+        "negativeInventory": 0,
+        "passed": true
+      },
+      "warm": [
+        {
+          "query": 0,
+          "ok": true
+        },
+        {
+          "query": 1,
+          "ok": true
+        },
+        {
+          "query": 2,
+          "ok": true
+        },
+        {
+          "query": 3,
+          "ok": true
+        },
+        {
+          "query": 4,
+          "ok": true
+        },
+        {
+          "query": 5,
+          "ok": true
+        },
+        {
+          "query": 6,
+          "ok": true
+        }
+      ],
+      "quiet": {
+        "requests": 150,
+        "errors": 0,
+        "p50Ms": 207.82570000000123,
+        "p95Ms": 237.42919999999867,
+        "maxMs": 262.9005000000034
+      },
+      "loaded": {
+        "requests": 300,
+        "errors": 0,
+        "p50Ms": 223.4381999999896,
+        "p95Ms": 353.32630000000063,
+        "maxMs": 370.5771999999997
+      },
+      "cart": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 1638.9869000000035,
+        "p95Ms": 1644.5246000000043,
+        "maxMs": 1645.4217999999964
+      },
+      "quote": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 414.0396000000037,
+        "p95Ms": 491.32709999999497,
+        "maxMs": 596.7017000000051
+      },
+      "submit": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 659.0314999999973,
+        "p95Ms": 742.5877999999939,
+        "maxMs": 746.8410000000003
+      },
+      "checkoutFlow": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 2710.2774000000063,
+        "p95Ms": 2805.4133,
+        "maxMs": 2806.257599999997
+      },
+      "perQuery": [
+        {
+          "query": {},
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 212.5561000000016,
+            "p95Ms": 231.74139999999898,
+            "maxMs": 231.74139999999898
+          },
+          "loaded": {
+            "requests": 34,
+            "errors": 0,
+            "p50Ms": 211.74599999999919,
+            "p95Ms": 361.2107999999862,
+            "maxMs": 364.15439999999944
+          }
+        },
+        {
+          "query": {
+            "q": "Keten"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 211.42149999999674,
+            "p95Ms": 232.8576999999932,
+            "maxMs": 232.8576999999932
+          },
+          "loaded": {
+            "requests": 34,
+            "errors": 0,
+            "p50Ms": 219.316599999991,
+            "p95Ms": 353.71789999998873,
+            "maxMs": 356.341499999995
+          }
+        },
+        {
+          "query": {
+            "size": [
+              "M"
+            ],
+            "color": [
+              "Ekru"
+            ],
+            "inStock": true
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 214.5399999999936,
+            "p95Ms": 241.54700000000594,
+            "maxMs": 241.54700000000594
+          },
+          "loaded": {
+            "requests": 34,
+            "errors": 0,
+            "p50Ms": 223.4381999999896,
+            "p95Ms": 363.11939999999595,
+            "maxMs": 363.9409000000014
+          }
+        },
+        {
+          "query": {
+            "sort": "price_low"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 204.55449999999837,
+            "p95Ms": 227.09900000000198,
+            "maxMs": 227.09900000000198
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 216.33209999999963,
+            "p95Ms": 346.36930000000575,
+            "maxMs": 366.3822999999975
+          }
+        },
+        {
+          "query": {
+            "sort": "bestsellers"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 221.420100000003,
+            "p95Ms": 262.9005000000034,
+            "maxMs": 262.9005000000034
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 231.58090000000084,
+            "p95Ms": 369.3801999999996,
+            "maxMs": 370.5771999999997
+          }
+        },
+        {
+          "query": {
+            "categoryId": "30acfaa1-5cf8-4ccb-9f62-ee2bc3bd4d28"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 200.040599999993,
+            "p95Ms": 228.27059999998892,
+            "maxMs": 228.27059999998892
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 218.98799999999756,
+            "p95Ms": 346.2759000000078,
+            "maxMs": 346.67080000000715
+          }
+        },
+        {
+          "query": {
+            "collectionId": "049c6f5a-b50f-4fcf-be46-86c96eff4111"
+          },
+          "quiet": {
+            "requests": 16,
+            "errors": 0,
+            "p50Ms": 210.00310000000172,
+            "p95Ms": 230.3585000000021,
+            "maxMs": 230.3585000000021
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 224.0868000000046,
+            "p95Ms": 353.8926999999967,
+            "maxMs": 355.03220000000147
+          }
+        }
+      ],
+      "durationMs": 25819,
+      "jobs": [
+        {
+          "kind": "image-processing",
+          "startMs": 4,
+          "endMs": 10573,
+          "result": {
+            "uploads": 8,
+            "derivatives": 24
+          }
+        },
+        {
+          "kind": "csv-export-preview-resumable-import",
+          "startMs": 4,
+          "result": {
+            "exportRows": 4000,
+            "previewRows": 1000,
+            "importGroups": 125,
+            "batches": 5,
+            "complete": 125
+          },
+          "endMs": 10613
+        }
+      ],
+      "backgroundFailures": [],
+      "process": {
+        "before": {
+          "rss": 389103616,
+          "heapTotal": 200404992,
+          "heapUsed": 72778816,
+          "external": 12723314,
+          "arrayBuffers": 6901778
+        },
+        "after": {
+          "rss": 420777984,
+          "heapTotal": 196681728,
+          "heapUsed": 68737904,
+          "external": 9846257,
+          "arrayBuffers": 3993602
+        },
+        "peakRssBytes": 427905024,
+        "peakHeapBytes": 241120192,
+        "peakPoolWaiters": 67
+      },
+      "database": {
+        "bytes": "189669903",
+        "connections": "7",
+        "max_connections": "100",
+        "memory": {
+          "measured": true,
+          "scope": "PostgreSQL cluster process snapshots at phase end; working sets can include shared pages, not unique physical or peak memory",
+          "processes": [
+            {
+              "Id": 1980,
+              "WorkingSet64": 9768960,
+              "PrivateMemorySize64": 3530752,
+              "CPU": 0.046875
+            },
+            {
+              "Id": 3464,
+              "WorkingSet64": 52781056,
+              "PrivateMemorySize64": 8601600,
+              "CPU": 3.78125
+            },
+            {
+              "Id": 3796,
+              "WorkingSet64": 12259328,
+              "PrivateMemorySize64": 3395584,
+              "CPU": 2.640625
+            },
+            {
+              "Id": 4548,
+              "WorkingSet64": 83062784,
+              "PrivateMemorySize64": 9244672,
+              "CPU": 21.109375
+            },
+            {
+              "Id": 6440,
+              "WorkingSet64": 10977280,
+              "PrivateMemorySize64": 3080192,
+              "CPU": 0.34375
+            },
+            {
+              "Id": 6600,
+              "WorkingSet64": 13553664,
+              "PrivateMemorySize64": 2945024,
+              "CPU": 0.4375
+            },
+            {
+              "Id": 9520,
+              "WorkingSet64": 15757312,
+              "PrivateMemorySize64": 3698688,
+              "CPU": 1.8125
+            },
+            {
+              "Id": 19536,
+              "WorkingSet64": 17506304,
+              "PrivateMemorySize64": 4689920,
+              "CPU": 0.0625
+            },
+            {
+              "Id": 20688,
+              "WorkingSet64": 50995200,
+              "PrivateMemorySize64": 9043968,
+              "CPU": 2.609375
+            },
+            {
+              "Id": 20700,
+              "WorkingSet64": 17686528,
+              "PrivateMemorySize64": 5230592,
+              "CPU": 0.015625
+            },
+            {
+              "Id": 25452,
+              "WorkingSet64": 56057856,
+              "PrivateMemorySize64": 6733824,
+              "CPU": 0.5625
+            },
+            {
+              "Id": 25608,
+              "WorkingSet64": 49983488,
+              "PrivateMemorySize64": 9195520,
+              "CPU": 2.640625
+            },
+            {
+              "Id": 25724,
+              "WorkingSet64": 49704960,
+              "PrivateMemorySize64": 8491008,
+              "CPU": 2.5625
+            },
+            {
+              "Id": 25788,
+              "WorkingSet64": 17534976,
+              "PrivateMemorySize64": 4775936,
+              "CPU": 0.03125
+            },
+            {
+              "Id": 26440,
+              "WorkingSet64": 9912320,
+              "PrivateMemorySize64": 3534848,
+              "CPU": 0.078125
+            }
+          ]
+        }
+      },
+      "cpuMicroseconds": {
+        "user": 6016000,
+        "system": 2031000
+      },
+      "disk": {
+        "files": 20866,
+        "directories": 2615,
+        "bytes": 522750066,
+        "freeBytes": 64370057216
+      }
+    },
+    {
+      "products": 1000,
+      "requestedSources": 5000,
+      "historyOrders": 50000,
+      "counts": {
+        "products": "1000",
+        "variants": "8000",
+        "sources": "5016",
+        "orders": "50040"
+      },
+      "financial": {
+        "orders": 20,
+        "carts": 20,
+        "unexpected_paid": 0,
+        "amount_mismatches": 0,
+        "negativeInventory": 0,
+        "passed": true
+      },
+      "warm": [
+        {
+          "query": 0,
+          "ok": true
+        },
+        {
+          "query": 1,
+          "ok": true
+        },
+        {
+          "query": 2,
+          "ok": true
+        },
+        {
+          "query": 3,
+          "ok": true
+        },
+        {
+          "query": 4,
+          "ok": true
+        },
+        {
+          "query": 5,
+          "ok": true
+        },
+        {
+          "query": 6,
+          "ok": true
+        }
+      ],
+      "quiet": {
+        "requests": 150,
+        "errors": 0,
+        "p50Ms": 804.835699999996,
+        "p95Ms": 1757.5984000000171,
+        "maxMs": 2481.246299999999
+      },
+      "loaded": {
+        "requests": 300,
+        "errors": 0,
+        "p50Ms": 526.3202000000165,
+        "p95Ms": 1353.420599999983,
+        "maxMs": 1428.8139000000083
+      },
+      "cart": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 4236.031500000012,
+        "p95Ms": 4247.803799999994,
+        "maxMs": 4248.329899999982
+      },
+      "quote": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 1098.9519999999902,
+        "p95Ms": 1680.0013999999792,
+        "maxMs": 1718.9131000000052
+      },
+      "submit": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 1220.5199000000139,
+        "p95Ms": 1265.3163999999815,
+        "maxMs": 1266.1192999999912
+      },
+      "checkoutFlow": {
+        "requests": 20,
+        "errors": 0,
+        "p50Ms": 6560.136599999998,
+        "p95Ms": 6744.420199999993,
+        "maxMs": 6824.289900000003
+      },
+      "perQuery": [
+        {
+          "query": {},
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 661.2208000000101,
+            "p95Ms": 1753.2608999999939,
+            "maxMs": 1753.2608999999939
+          },
+          "loaded": {
+            "requests": 34,
+            "errors": 0,
+            "p50Ms": 513.8448999999964,
+            "p95Ms": 1351.7404000000097,
+            "maxMs": 1353.420599999983
+          }
+        },
+        {
+          "query": {
+            "q": "Keten"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 639.2974000000104,
+            "p95Ms": 1751.774400000024,
+            "maxMs": 1751.774400000024
+          },
+          "loaded": {
+            "requests": 34,
+            "errors": 0,
+            "p50Ms": 526.1128000000026,
+            "p95Ms": 1355.7239000000118,
+            "maxMs": 1362.776899999997
+          }
+        },
+        {
+          "query": {
+            "size": [
+              "M"
+            ],
+            "color": [
+              "Ekru"
+            ],
+            "inStock": true
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 648.6680999999808,
+            "p95Ms": 1774.521699999983,
+            "maxMs": 1774.521699999983
+          },
+          "loaded": {
+            "requests": 34,
+            "errors": 0,
+            "p50Ms": 545.5178000000014,
+            "p95Ms": 1385.8207000000111,
+            "maxMs": 1405.27429999999
+          }
+        },
+        {
+          "query": {
+            "sort": "price_low"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 675.2722000000067,
+            "p95Ms": 1778.3678000000073,
+            "maxMs": 1778.3678000000073
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 527.9777000000176,
+            "p95Ms": 1352.7472999999882,
+            "maxMs": 1381.6008999999904
+          }
+        },
+        {
+          "query": {
+            "sort": "bestsellers"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 743.994399999996,
+            "p95Ms": 1748.1070999999938,
+            "maxMs": 1748.1070999999938
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 610.488400000002,
+            "p95Ms": 1417.2320999999938,
+            "maxMs": 1428.8139000000083
+          }
+        },
+        {
+          "query": {
+            "categoryId": "30acfaa1-5cf8-4ccb-9f62-ee2bc3bd4d28"
+          },
+          "quiet": {
+            "requests": 17,
+            "errors": 0,
+            "p50Ms": 907.2392999999865,
+            "p95Ms": 2481.246299999999,
+            "maxMs": 2481.246299999999
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 513.3102000000072,
+            "p95Ms": 1338.1861000000208,
+            "maxMs": 1346.7699000000139
+          }
+        },
+        {
+          "query": {
+            "collectionId": "049c6f5a-b50f-4fcf-be46-86c96eff4111"
+          },
+          "quiet": {
+            "requests": 16,
+            "errors": 0,
+            "p50Ms": 778.3908999999985,
+            "p95Ms": 1764.3907999999938,
+            "maxMs": 1764.3907999999938
+          },
+          "loaded": {
+            "requests": 33,
+            "errors": 0,
+            "p50Ms": 515.1897000000172,
+            "p95Ms": 1342.48020000002,
+            "maxMs": 1346.430800000002
+          }
+        }
+      ],
+      "durationMs": 172447,
+      "jobs": [
+        {
+          "kind": "image-processing",
+          "startMs": 1,
+          "endMs": 13640,
+          "result": {
+            "uploads": 8,
+            "derivatives": 24
+          }
+        },
+        {
+          "kind": "csv-export-preview-resumable-import",
+          "startMs": 1,
+          "result": {
+            "exportRows": 8000,
+            "previewRows": 1000,
+            "importGroups": 125,
+            "batches": 5,
+            "complete": 125
+          },
+          "endMs": 14980
+        }
+      ],
+      "backgroundFailures": [],
+      "process": {
+        "before": {
+          "rss": 547905536,
+          "heapTotal": 326062080,
+          "heapUsed": 232600800,
+          "external": 14239021,
+          "arrayBuffers": 8385406
+        },
+        "after": {
+          "rss": 143290368,
+          "heapTotal": 53813248,
+          "heapUsed": 47353304,
+          "external": 9296929,
+          "arrayBuffers": 3444274
+        },
+        "peakRssBytes": 576942080,
+        "peakHeapBytes": 242202664,
+        "peakPoolWaiters": 67
+      },
+      "database": {
+        "bytes": "267021459",
+        "connections": "6",
+        "max_connections": "100",
+        "memory": {
+          "measured": true,
+          "scope": "PostgreSQL cluster process snapshots at phase end; working sets can include shared pages, not unique physical or peak memory",
+          "processes": [
+            {
+              "Id": 1980,
+              "WorkingSet64": 9768960,
+              "PrivateMemorySize64": 3530752,
+              "CPU": 0.046875
+            },
+            {
+              "Id": 3796,
+              "WorkingSet64": 12443648,
+              "PrivateMemorySize64": 3600384,
+              "CPU": 2.96875
+            },
+            {
+              "Id": 6440,
+              "WorkingSet64": 101765120,
+              "PrivateMemorySize64": 3117056,
+              "CPU": 0.453125
+            },
+            {
+              "Id": 6600,
+              "WorkingSet64": 13553664,
+              "PrivateMemorySize64": 2945024,
+              "CPU": 0.546875
+            },
+            {
+              "Id": 9520,
+              "WorkingSet64": 60784640,
+              "PrivateMemorySize64": 3698688,
+              "CPU": 1.890625
+            },
+            {
+              "Id": 26440,
+              "WorkingSet64": 9912320,
+              "PrivateMemorySize64": 3534848,
+              "CPU": 0.078125
+            }
+          ]
+        }
+      },
+      "cpuMicroseconds": {
+        "user": 9953000,
+        "system": 9344000
+      },
+      "disk": {
+        "files": 40932,
+        "directories": 5124,
+        "bytes": 1027242558,
+        "freeBytes": 63751368704
+      }
+    }
+  ],
+  "security": [
+    {
+      "name": "Cart line limit preserves recovery and caps guest/member merge",
+      "passed": true
+    },
+    {
+      "name": "Public catalogue excludes costs and B-store products",
+      "passed": true
+    },
+    {
+      "name": "A-store admin cannot read B product or B asset",
+      "passed": true
+    },
+    {
+      "name": "Foreign store session is rejected by staff scope",
+      "passed": true
+    },
+    {
+      "name": "Employee cannot export or read cost",
+      "passed": true
+    },
+    {
+      "name": "Cross-store product upload writes no source file",
+      "passed": true
+    },
+    {
+      "name": "CSV download token is tenant scoped and expires",
+      "passed": true
+    },
+    {
+      "name": "Old product/category/collection paths resolve canonically",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "8 existing example photograph families copied to distinct physical source files; not 5000 unique photographs",
+    "History is synthetic: 2 lines/order, mixed variants, 1–89 days, paid/delivered",
+    "50 closed-loop browsing operations share the application's 5-connection pool; no sustained arrival-rate claim",
+    "Image and CSV work uses real services in-process; queue polling overhead is excluded",
+    "NTFS has no POSIX inode count; file/directory count and free disk are recorded",
+    "Browser connection unavailable: visual, screen-reader, actual mobile and business user acceptance remain manual"
+  ],
+  "artifact": {
+    "files": [
+      "packages/auth/src/service.ts",
+      "packages/catalog/src/media.ts",
+      "packages/catalog/src/storefront.ts",
+      "packages/checkout/src/service.ts",
+      "packages/checkout/src/order.ts",
+      "packages/checkout/src/storefront.ts",
+      "scripts/quality/ip30-capacity.ts",
+      "scripts/quality/ip30-fixture.ts",
+      "apps/web/src/proxy.ts",
+      "apps/web/next.config.ts"
+    ],
+    "sourceSha256": "e702769438152da0dc1e03cd0fa9d6734c20b522277c56541c9a5f6c9f135daa",
+    "buildId": "N0isTv001JGlfmS6YZNiB",
+    "next": "16.4.3"
+  },
+  "staffAuthentication": "Real password login, trusted TOTP session fixture. Actual TOTP proof is covered separately by auth:test.",
+  "currentWarm": {
+    "target": 1000,
+    "warm": [
+      {
+        "query": 0,
+        "ok": true
+      },
+      {
+        "query": 1,
+        "ok": true
+      },
+      {
+        "query": 2,
+        "ok": true
+      },
+      {
+        "query": 3,
+        "ok": true
+      },
+      {
+        "query": 4,
+        "ok": true
+      },
+      {
+        "query": 5,
+        "ok": true
+      },
+      {
+        "query": 6,
+        "ok": true
+      }
+    ]
+  },
+  "media": {
+    "families": 8,
+    "derivativeChecks": [
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 199873,
+        "bytes": 5104,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 199873,
+        "bytes": 19058,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 199873,
+        "bytes": 62552,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 140424,
+        "bytes": 4556,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 140424,
+        "bytes": 13744,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 140424,
+        "bytes": 41608,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 87833,
+        "bytes": 3638,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 87833,
+        "bytes": 9404,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 87833,
+        "bytes": 22492,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 110054,
+        "bytes": 3596,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 110054,
+        "bytes": 10748,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 110054,
+        "bytes": 28572,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 93658,
+        "bytes": 3420,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 93658,
+        "bytes": 9050,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 93658,
+        "bytes": 22350,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 94627,
+        "bytes": 4066,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 94627,
+        "bytes": 10192,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 94627,
+        "bytes": 23810,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 240,
+        "height": 320,
+        "sourceBytes": 200887,
+        "bytes": 6270,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 480,
+        "height": 640,
+        "sourceBytes": 200887,
+        "bytes": 18522,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 900,
+        "height": 1200,
+        "sourceBytes": 200887,
+        "bytes": 48494,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 320,
+        "height": 213,
+        "sourceBytes": 207632,
+        "bytes": 7788,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 640,
+        "height": 427,
+        "sourceBytes": 207632,
+        "bytes": 21430,
+        "decoded": true,
+        "metadataStripped": true
+      },
+      {
+        "width": 1200,
+        "height": 800,
+        "sourceBytes": 207632,
+        "bytes": 55182,
+        "decoded": true,
+        "metadataStripped": true
+      }
+    ],
+    "manualQualityReview": false
+  },
+  "errors": [],
+  "passed": true,
+  "functionalPassed": true,
+  "passedScope": "Functional/security/financial execution only; proposed latency budgets and manual acceptance are separate",
+  "proposedBudgetsMet": false,
+  "acceptance": "in_review_pending_manual_and_hosting",
+  "finishedAt": "2026-11-09T12:47:17.248Z",
+  "fixtureCleanup": true
+}

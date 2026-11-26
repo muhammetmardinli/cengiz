@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-09T17:56:31.819Z",
+  "buildId": "zfaIaU9yu6jQKN7HXwkjO",
+  "passed": true,
+  "checks": [
+    "health",
+    "anonymous GET /api/media/library",
+    "anonymous GET /api/media/library?thumbnail=00000000-0000-4000-8000-000000000001",
+    "anonymous GET /api/content",
+    "anonymous GET /api/grouping/categories",
+    "anonymous library mutation",
+    "protected /yonetim/medya",
+    "protected /yonetim/kategoriler",
+    "protected /yonetim/koleksiyonlar",
+    "protected /yonetim/icerik",
+    "storefront /",
+    "storefront /kadin",
+    "storefront /erkek",
+    "storefront /kadin/tum-urunler",
+    "storefront /odeme",
+    "storefront /hesabim/adresler"
+  ],
+  "scope": "Actual production HTTP and anonymous access; authenticated media, publication and legal scenarios run against isolated PostgreSQL fixtures. No real-store fixtures or provider calls."
+}

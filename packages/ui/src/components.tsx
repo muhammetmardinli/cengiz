@@ -23,10 +23,7 @@ export function SelectField({ label, id: givenId, children, ...props }: SelectHT
 }
 export function FilterBar({ children, label = "Filtreler" }: { children: ReactNode; label?: string }) { return <div className="ui-filter-bar" role="group" aria-label={label}>{children}</div>; }
 export function FilterChip({ children, onRemove }: { children: ReactNode; onRemove: () => void }) { return <button className="ui-filter-chip" onClick={onRemove} type="button" aria-label={`${children} filtresini kaldır`}>{children}<Icon name="close" size={14} /></button>; }
-export type TableColumn<Row> = { id: string; title: string; cell: (row: Row) => ReactNode; numeric?: boolean; sort?: "ascending" | "descending" | "none"; onSort?: () => void };
-export function DataTable<Row>({ caption, rows, columns, rowKey }: { caption: string; rows: readonly Row[]; columns: readonly TableColumn<Row>[]; rowKey: (row: Row) => string }) {
-  return <div className="ui-table-scroll" role="region" aria-label={caption} tabIndex={0}><table className="ui-table"><caption className="ui-sr-only">{caption}</caption><thead><tr>{columns.map((column) => <th scope="col" key={column.id} className={column.numeric ? "ui-numeric" : undefined} aria-sort={column.sort}>{column.onSort ? <button type="button" onClick={column.onSort}>{column.title}<Icon name="down" size={14} /></button> : column.title}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={rowKey(row)}>{columns.map((column) => <td key={column.id} className={column.numeric ? "ui-numeric" : undefined}>{column.cell(row)}</td>)}</tr>)}</tbody></table></div>;
-}
+export {DataTable,type TableColumn,type BulkAction} from "./record-table";
 export function DataState({ kind = "empty", title, children, action }: { kind?: "empty" | "error" | "denied" | "loading"; title: string; children?: ReactNode; action?: ReactNode }) {
   return <div className={`ui-data-state ui-data-state--${kind}`} role={kind === "error" ? "alert" : kind === "loading" ? "status" : undefined} aria-busy={kind === "loading" || undefined}><span className="ui-data-state__icon"><Icon name={kind === "denied" ? "lock" : kind === "error" ? "alert" : "products"} size={28} /></span><h3>{title}</h3>{children && <div>{children}</div>}{action}</div>;
 }

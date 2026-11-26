@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "carts_customer_active_unique" ON "carts" USING btree ("store_id","customer_id") WHERE "carts"."customer_id" IS NOT NULL AND "carts"."status" = 'active';

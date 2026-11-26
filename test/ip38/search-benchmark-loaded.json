@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-09T19:11:36.084Z",
+  "target": "isolated test PostgreSQL",
+  "products": 1000,
+  "published": 999,
+  "qualityCases": [
+    "trko",
+    "gomelk",
+    "elbse",
+    "ipek esarp",
+    "cafe"
+  ],
+  "qualityPassed": 5,
+  "samples": 20,
+  "p95Ms": 933.2,
+  "maxMs": 975.9,
+  "suggestionP95Ms": 88.8,
+  "indexAndRankingProbeMs": 24.3,
+  "baselineListProbeMs": 761,
+  "analyze": false,
+  "browserOrHostingMeasurement": false,
+  "cleanup": "outer transaction rolled back",
+  "concurrentBuild": true,
+  "measurementMode": "full regression while production build was running",
+  "codeStage": "Historical intermediate run, before final price/stock point-lookup query fix; not a final-source load acceptance"
+}

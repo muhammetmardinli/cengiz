@@ -1,5 +1,30 @@
 import type { Permission } from "@cengiz/auth";
 import type { DashboardView, Metric } from "./admin-model";
+import type { liveAnalytics } from './live-analytics';
+
+export function liveDashboard(data: Awaited<ReturnType<typeof liveAnalytics>>): DashboardView {
+  const finance = data.sales !== null;
+  const compare = (current: string, prior: string, money: boolean) => { const now = BigInt(current), before = BigInt(prior); if (before === 0n) return now === 0n ? 'Önceki eşit süreye göre değişim yok' : 'Önceki eşit sürede kayıt yok'; if (money && (now < 0n || before < 0n)) return `Önceki eşit süreye göre fark ${formatDifference(now - before)}`; return `Önceki eşit süreye göre ${Number(now - before) / Number(before) * 100 >= 0 ? '+' : ''}${(Number(now - before) / Number(before) * 100).toFixed(1)}%`; };
+  const formatDifference = (value: bigint) => `${value < 0n ? '-' : '+'}${new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(value < 0n ? -value : value) / 100)}`;
+  const metrics: Metric[] = finance ? [
+    { id: 'orders', label: 'Siparişler', value: String(data.orderCount), money: false, icon: 'orders', color: 'orders', detail: compare(String(data.orderCount), data.comparison!.orders, false), trend: [] },
+    { id: 'sales', label: 'Net ürün satışı', value: data.sales!.netProductMinor, money: true, icon: 'chart', color: 'sales', detail: `${compare(data.sales!.netProductMinor, data.comparison!.netProductMinor, true)} · vergi/kargo hariç`, trend: data.buckets.map(x => Number(x.net)) },
+    { id: 'refunds', label: 'İade edilen tutar', value: data.sales!.refundedMinor, money: true, icon: 'refund', color: 'refunds', detail: compare(data.sales!.refundedMinor, data.comparison!.refundedMinor, true), trend: data.buckets.map(x => Number(x.refunds)) },
+    { id: 'members', label: 'Yeni üyeler', value: String(data.members), money: false, icon: 'users', color: 'members', detail: compare(String(data.members), data.comparison!.members, false), trend: [] },
+  ] : [
+    { id: 'prepare', label: 'Hazırlanacak', value: String(data.prepare), money: false, icon: 'orders', color: 'orders', detail: 'Güncel siparişler', trend: [] },
+    { id: 'ready', label: 'Gönderime hazır', value: String(data.ready), money: false, icon: 'products', color: 'sales', detail: 'Güncel paketler', trend: [] },
+    { id: 'stock', label: 'Kritik stok', value: data.critical?.toString() ?? null, money: false, icon: 'alert', color: 'refunds', detail: data.critical === null ? 'Stok görme izni gerekli' : 'Güncel varyantlar', trend: [] },
+    { id: 'tasks', label: 'Bekleyen iadeler', value: String(data.openReturns), money: false, icon: 'help', color: 'members', detail: 'Güncel ürün iadesi talepleri', trend: [] },
+  ];
+  const chart: DashboardView['chart'] = data.sales ? [
+    { id: 'sales', label: 'Net ürün satışı', value: data.sales.netProductMinor, money: true, points: data.buckets.map(x => x.net) },
+    { id: 'paid', label: 'Ödenen sipariş', value: String(data.sales.paidOrders), money: false, points: data.buckets.map(x => String(x.paid)) },
+    { id: 'average', label: 'Ortalama sipariş', value: data.sales.averageOrderMinor ?? '0', money: true, points: data.buckets.map(x => x.average ?? '0') },
+    { id: 'refunds', label: 'İade edilen tutar', value: data.sales.refundedMinor, money: true, points: data.buckets.map(x => x.refunds) },
+  ] : undefined;
+  return { sample: false, range: `${data.period.from} – ${data.period.to}`, period: { from: data.period.from, to: data.period.to }, bucketLabels: data.buckets.map(x => x.label), metrics, chart, topProducts: data.topProducts.map(x => ({ ...x, shape: 'shirt' as const, color: '#718297' })), recentOrders: data.recentOrders, work: data.work };
+}
 
 /** Only the server selects allowed fields. Fixtures are never a live report source. */
 export function dashboardView(permissions: readonly Permission[], sample: boolean): DashboardView {

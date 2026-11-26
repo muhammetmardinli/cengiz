@@ -2,13 +2,13 @@
 
 | Alan | Değer |
 | --- | --- |
-| Sürüm / tarih | 1.6 — 1 Kasım 2026 |
+| Sürüm / tarih | 2.5 — 9 Kasım 2026 |
 | Geliştirme biçimi | Kullanıcının bilgisayarı, VS Code ve ChatGPT ajanı; sırayla verilen sınırları belirli görevler |
 | Kapsam | İlk mağazanın yönetimi, ticari çekirdeği, müşteri mağazası, testleri, yayını ve bakımı |
-| Paketler | IP-00–IP-35; 36 iş paketi |
-| Şu anki iş | IP-00–IP-03, IP-05/06 ve IP-08 doğrulandı; IP-04 H01 erişimi bekliyor; IP-07 görsel boyut matrisi incelemede; sonraki IP-09 |
-| Uygulama durumu | Yerel web/DB, para çekirdeği, kimlik/izin, worker/outbox, yönetim çerçevesi ve işletme/ekip ayarları uygulandı; gerçek ticaret ve rapor modülleri henüz uygulanmadı |
-| Tasarım durumu | Yönetici şartnamesi hazır; müşteri tasarımı IP-26'da ayrıca tamamlanacak |
+| Paketler | IP-00–IP-38; 39 iş paketi; IP-36–38 kullanıcının ek talepleri |
+| Şu anki iş | IP-38 ve ek kullanıcı revizyonu yerelde tamamlandı: arama/SEO/hareket yanında kalıcı kategori vitrini, header yerleşimi, kategori/koleksiyon yönetimi, ürünlerde tekil/sayfa/filtre/tüm katalog seçimi ve toplu işlemler, iletişim tercihleri. Son ek revizyonda 59 test, üretim build ve HTTP geçti; gerçek tarayıcı/görsel kabul ve önceki harici açıklar korunur |
+| Uygulama durumu | Yerel web/DB, ticari çekirdek, operasyonlar, mali belgeler, raporlar, gerçek mağaza ve hesap, müşteri sepeti/checkout/ödeme sonuç arayüzü ve izinli huni uygulandı; gerçek sağlayıcı kanıtları ve bütünsel kabul açık |
+| Tasarım durumu | Yönetici şartnamesi ve müşteri B01–B36 şartnamesi hazır; IP-26 yerel prototipi `/magaza-tasarim`, kullanıcı görsel/görev kabulü açık |
 | Dayanak | `intent.md`, `arch.md`, `design.md`, `roadmap.md` |
 | Yürütme kaydı | Bu dosyanın paket durum tablosu ve proje kökündeki [test/final.md](../test/final.md) |
 
@@ -72,33 +72,36 @@ Bağımlılık sütunu zorunlu teknik önkoşullardır. Harici girdiler ayrıca 
 | IP-06 | Worker, outbox, sağlayıcı sınırları ve yerel e-posta | IP-02, IP-03 | F04 | Doğrulandı |
 | IP-07 | Yönetici çerçevesi ve ortak UI bileşenleri | IP-01, IP-05 | F02/F04 | İncelemede |
 | IP-08 | İşletme/bağlantı ayarları ve ekip ekranları | IP-05, IP-06, IP-07 | F04 | Doğrulandı |
-| IP-09 | Ürünler, fiyatlar ve varyantlar | IP-03, IP-07, IP-08 | F05 | Hazır — teknik temel tamam; IP-07 görsel matrisi ayrıca açık |
-| IP-10 | Kalıcı medya ve ürün görsel yönetimi | IP-06, IP-09 | F05 | Planlandı |
-| IP-11 | Kategori, koleksiyon ve katalog sorguları | IP-09, IP-10 | F05 | Planlandı |
-| IP-12 | Stok hareketleri ve rezervasyonlar | IP-03, IP-09 | F05 | Planlandı |
-| IP-13 | CSV aktarımı ve korumalı dışa aktarma | IP-06, IP-10, IP-11, IP-12 | F05 | Planlandı |
-| IP-14 | İçerik, sözleşme sürümleri ve izin temeli | IP-06, IP-07, IP-08 | F05/F09 | Planlandı |
-| IP-15 | Müşteri/üye kimliği, doğrulama, CRM ve Google bağlantısı | IP-05, IP-06, IP-07 | F08 | Planlandı |
-| IP-16 | Kampanya, kupon ve kullanım hakkı | IP-03, IP-11, IP-12, IP-15 | F06 | Planlandı |
-| IP-17 | Kargo uygunluğu ve ücret hesabı | IP-03, IP-08, IP-09 | F06 | Planlandı |
-| IP-18 | Sepet, fiyat teklifi ve checkout servisleri | IP-12, IP-14, IP-15, IP-16, IP-17 | F06 | Planlandı |
-| IP-19 | Sipariş kayıtları, anlık kopyalar ve yönetim ekranları | IP-07, IP-18 | F06/F07 | Planlandı |
-| IP-20 | PayTR test entegrasyonu ve ödeme kesinleştirme | IP-06, IP-19 | F06 | Planlandı |
-| IP-21 | Hazırlama, paket, gönderi ve takip | IP-17, IP-19, IP-20 | F07 | Planlandı |
-| IP-22 | İptal, ürün/para iadesi ve mutabakat | IP-12, IP-19, IP-20, IP-21 | F07 | Planlandı |
-| IP-23 | Fatura ve muhasebe süreci | IP-14, IP-19, IP-20, IP-22 | F07 | Planlandı |
-| IP-24 | Gerçek dashboard, analitik ve raporlar | IP-11, IP-15, IP-16, IP-19, IP-20, IP-22 | F09 | Planlandı |
-| IP-25 | İşlemsel bildirimler ve destek yönetimi | IP-06, IP-15, IP-19, IP-21, IP-22 | F07/F08 | Planlandı |
-| IP-26 | Müşteri mağazası tasarımının tamamlanması | IP-07, IP-14; kullanıcı tasarım girdisi | F02 | Planlandı |
-| IP-27 | Müşteri kataloğu, içerik teması ve teknik SEO | IP-10, IP-11, IP-14, IP-17, IP-26 | F05/F09 | Planlandı |
-| IP-28 | Müşteri hesabı, kuponlar ve destek arayüzü | IP-15, IP-25, IP-26, IP-27 | F08 | Planlandı |
-| IP-29 | Müşteri sepeti, checkout ve ödeme sonuç arayüzü | IP-18, IP-19, IP-20, IP-23, IP-27, IP-28 | F06/F08 | Planlandı |
-| IP-30 | Bütünsel güvenlik, erişilebilirlik ve kapasite doğrulaması | IP-13, IP-24, IP-25, IP-27, IP-28, IP-29 | F10 | Planlandı |
+| IP-09 | Ürünler, fiyatlar ve varyantlar | IP-03, IP-07, IP-08 | F05 | Yapılıyor — ürün/varyant veri modeli ve ekranlar; IP-07 görsel matrisi ayrıca açık |
+| IP-10 | Kalıcı medya ve ürün görsel yönetimi | IP-06, IP-09 | F05 | Yapılıyor — kalıcı kaynak/türev, ürün galerisi ve yayın kapağı bağlandı; worker sertleştirmesi açık |
+| IP-11 | Kategori, koleksiyon ve katalog sorguları | IP-09, IP-10 | F05 | Doğrulandı — 17/17 DB, üretim erişimi ve kullanıcının iki ekran onayı |
+| IP-12 | Stok hareketleri ve rezervasyonlar | IP-03, IP-09 | F05 | Uygulandı — ilk stok ürün formunda, sonraki işlemler stok penceresinde; DB/worker ve üretim derleme testleri geçti, son arayüz kullanıcı kontrolü açık |
+| IP-13 | CSV aktarımı ve korumalı dışa aktarma | IP-06, IP-10, IP-11, IP-12 | F05 | Uygulandı — sürümlü CSV, önizleme, parçalı/tekrarlanabilir uygulama, gerekçeli stok ve özel süreli indirme; otomatik kontroller geçti, kullanıcı ekran denemesi açık |
+| IP-14 | İçerik, sözleşme sürümleri ve izin temeli | IP-06, IP-07, IP-08 | F05/F09 | Uygulandı — sürümlü sayfa/metin, menü, checkout kopyası ve ayrı izin kayıtları; kullanıcı ekran incelemesi ve gerçek hukuk metinleri açık |
+| IP-15 | Müşteri/üye kimliği, doğrulama, CRM ve Google bağlantısı | IP-05, IP-06, IP-07 | F08 | Uygulandı — e-posta, profil/adres, misafir sahipliği ve CRM; gerçek Google OAuth testi H04 erişimi bekliyor, Google girişi kapalı |
+| IP-16 | Kampanya, kupon ve kullanım hakkı | IP-03, IP-11, IP-12, IP-15 | F06 | Uygulandı — kural motoru, panel, hak rezervasyonu ve worker; IP-18 checkout bağı ve kullanıcı incelemesi açık |
+| IP-17 | Kargo uygunluğu ve ücret hesabı | IP-03, IP-08, IP-09 | F06 | İncelemede — 17.1–17.3 yerel kontroller geçti; gerçek tarife/taşıyıcı girdisi H03 açık |
+| IP-18 | Sepet, fiyat teklifi ve checkout servisleri | IP-12, IP-14, IP-15, IP-16, IP-17 | F06 | İncelemede — sahiplik, güncel fiyat/kargo/sözleşme ve idempotent intent DB regresyonu geçti; gerçek stok/kupon adapter bütünleşme testi açık |
+| IP-19 | Sipariş kayıtları, anlık kopyalar ve yönetim ekranları | IP-07, IP-18 | F06/F07 | Doğrulandı — tekil sipariş/anlık kopya, ayrı durumlar, yönetim ekranı, not/adres/timeline, gerçek teklif-stok hattında manuel sipariş ve korumalı CSV tamamlandı; ödeme kesinleştirme IP-20 |
+| IP-20 | PayTR test entegrasyonu ve ödeme kesinleştirme | IP-06, IP-19 | F06 | Engelli — altyapı hazır; gerçek PayTR hesabı ve erişilebilir callback H02/H06 bekliyor |
+| IP-21 | Hazırlama, paket, gönderi ve takip | IP-17, IP-19, IP-20 | F07 | Tamamlandı — onaylı manuel yöntem |
+| IP-22 | İptal, ürün/para iadesi ve mutabakat | IP-12, IP-19, IP-20, IP-21 | F07 | Tamamlandı — referanslı dış iade süreci; gerçek PayTR testi IP-20 ile açık |
+| IP-23 | Fatura ve muhasebe süreci | IP-14, IP-19, IP-20, IP-22 | F07 | Engelli — uygulama altyapısı hazır; H05 mali müşavir/sağlayıcı kabulü bekliyor |
+| IP-24 | Gerçek dashboard, analitik ve raporlar | IP-11, IP-15, IP-16, IP-19, IP-20, IP-22 | F09 | Uygulandı — gerçek kartlar, tarih/karşılaştırma, beş rapor ve korumalı CSV; davranış hunisi IP-27–29 verisi bekliyor |
+| IP-25 | İşlemsel bildirimler ve destek yönetimi | IP-06, IP-15, IP-19, IP-21, IP-22 | F07/F08 | Yerel uygulama tamamlandı — sipariş olay postası, destek/mahremiyet işlemleri ve canlı bildirim; üretim gönderici H04/IP-31 bekliyor |
+| IP-26 | Müşteri mağazası tasarımının tamamlanması | IP-07, IP-14; kullanıcı tasarım girdisi | F02 | İncelemede — örnek fotoğraflı yerel prototip ve akışlar hazır; kullanıcı görsel/görev kabulü açık |
+| IP-27 | Müşteri kataloğu, içerik teması ve teknik SEO | IP-10, IP-11, IP-14, IP-17, IP-26 | F05/F09 | Yerel uygulama tamamlandı — gerçek katalog, 24 ürünlük filtreli liste, varyant/sepet, güvenli tema taslağı/yayını, SSR/SEO ve izinli ölçüm |
+| IP-28 | Müşteri hesabı, kuponlar ve destek arayüzü | IP-15, IP-25, IP-26, IP-27 | F08 | Yerel uygulama tamamlandı — doğrulamalı hesap, adres/sipariş/kargo/iade/kupon/destek, güvenli misafir erişimi; gerçek Google testi H04 açık ve seçenek gizli |
+| IP-29 | Müşteri sepeti, checkout ve ödeme sonuç arayüzü | IP-18, IP-19, IP-20, IP-23, IP-27, IP-28 | F06/F08 | Yerel uygulama doğrulandı — sepet/birleştirme/kupon, adres/fatura/metin teyidi, güvenli ödeme sonucu ve huni; gerçek PayTR sandbox H02/H06 açık |
+| IP-30 | Bütünsel güvenlik, erişilebilirlik ve kapasite doğrulaması | IP-13, IP-24, IP-25, IP-27, IP-28, IP-29 | F10 | İncelemede — 182 test ve 40 checkout geçti; yüklü katalog 293,2 ms / 498,0 ms. 1.000 ürün soğuk sıralama/submit sınırı ve gerçek cihaz/ekran okuyucu/işletme kabulü açık |
 | IP-31 | Seçilen hostingde deneme yayını ve dağıtım | IP-04, IP-23, IP-30 | F10/F11 | Planlandı |
 | IP-32 | Yedekten dönüş, sürüm geçişi ve ikinci işletme provası | IP-31 | F10 | Planlandı |
 | IP-33 | Gerçek katalog, son kabul ve geçiş hazırlığı | IP-32 | F10/F11 | Planlandı |
 | IP-34 | Kontrollü canlı satış, eğitim ve devir | IP-33; işletme/sağlayıcı hazırlığı | F11 | Planlandı |
 | IP-35 | Bakım, güncelleme ve sonraki müşteri döngüsü | IP-34 | F12 | Planlandı |
+| IP-36 | Yönetim bildirim merkezi, ürün başlangıç stoğu ve sütun sıralama | IP-09, IP-12, IP-19, IP-22, IP-25 | Ek kapsam 1/3 | Yerel uygulama tamamlandı — 59 test kaydı, üretim build, 5 HTTP kapısı ve 22 müşteri sayfası geçti; görsel kullanıcı incelemesi açık |
+| IP-37 | Medya kütüphanesi ve yönetilebilir kategori/koleksiyon/içerik yayını; bağlı il–ilçe seçimi | IP-10, IP-11, IP-14, IP-27, IP-29 | Ek kapsam 2/3 | İncelemede — yerel uygulama tamamlandı; medya/yayın/adres DB ve UI testleri, üretim build ve HTTP kanıtları raporda. Gerçek tarayıcı/görsel kullanıcı kabulü açık |
+| IP-38 | Gelişmiş müşteri araması, teknik/içerik SEO ve müşteri arayüzü eksikleri | IP-27, IP-37 | Ek kapsam 3/3 | İncelemede — yerel uygulama ve ek katalog UI/toplu işlem revizyonu tamamlandı; 1.000 ürün arama ölçümü, ilk 91 kayıt ve ek revizyonun 59 kaydı/build/HTTP raporlarda. Tekrarlar birleştirilmez; gerçek tarayıcı/görsel ve alan adı kabulü açık |
 
 ### 2.1 Ara hedefler
 
@@ -251,7 +254,7 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 ### IP-10 — Kalıcı medya ve görsel yönetimi
 
-**Amaç:** 2.500 → 5.000 kaynak görseli taşıyabilecek dosya hattı. **Bağımlılık:** IP-06/09.
+**Amaç:** 2.500 → 5.000 kaynak görseli taşıyabilecek dosya hattı. **Bağımlılık:** IP-06/09. **Uygulama kaydı:** [IP-10 medya kaydı](ip10-media.md).
 
 1. Kalıcı yerel geliştirme deposu ve depolama adaptörünü bağla; build klasörünü medya deposu yapma.
 2. Gerçek tür/byte/piksel sınırları, güvenli dosya anahtarı, kaynak orijinal ve sınırlı türev üretimini uygula. Ölçülen sınırlar UI'de görünür olsun.
@@ -262,6 +265,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 **Doğrulama:** 0/1/5/8 görsel, hatalı dosya ve kısmi hata, kalıcı yeniden başlatma, sıralamanın klavye alternatifi. **Bitiş:** Ürün galerisi gerçek dosya hattına bağlı; kaynak/türev/meta veri ve kullanım korunuyor. **Dışı:** Otomatik görsel üretme veya sabit beş görsel tavanı. **Bağlar:** CAT-01, PERF-01, SEC-01; AT-22/29, UI10/11.
 
 ### IP-11 — Kategori, koleksiyon ve katalog sorguları
+
+**Uygulama kaydı:** [ip11-groups.md](ip11-groups.md). Kategori, koleksiyon ve açık katalog servisleri ile yönetim ekranları uygulandı. Gerçek DB testleri 17/17 ve 500/1.000 ürün taraması geçti. Üretim erişim ve görsel inceleme durumu `test/final.md`de izlenir. Sipariş/kampanya anlık kopyalarının gerçek tabloları IP-16/19'da kurulacağı için bunlarla uçtan uca koruma o paketlerde ayrıca doğrulanacaktır.
 
 **Amaç:** Ürünleri elle ve kuralla yönetilebilir gruplamak. **Bağımlılık:** IP-09/10.
 
@@ -274,6 +279,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 ### IP-12 — Stok hareketleri ve rezervasyonlar
 
+**Uygulama kaydı:** [ip12-inventory.md](ip12-inventory.md). Stok ekranı, varyant başına fiziksel/satılamaz/rezerve/kullanılabilir miktar, gerekçeli hareketler, kritik eşik, süreli rezervasyon ve worker çözümü bağlandı. Gerçek DB/worker/üretim HTTP kanıtları `test/final.md`de; ekranın kullanıcı görünüm kontrolü açık.
+
 **Amaç:** Satılabilir miktarın yarış altında tutarlı olması. **Bağımlılık:** IP-03/09.
 
 1. Fiziksel/satılamaz/rezerve/kullanılabilir ayrımı; gerekçeli hareket, kritik eşik ve rezervasyon kayıtlarını modelle.
@@ -285,6 +292,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 **Doğrulama:** Stok 1/20 yarış, süreç kesintisi, süre dolumu, çift çözme ve rezervasyon altına düzeltme. **Bitiş:** Sonraki checkout sunucusu bu servislerle stok tutabiliyor. **Bağlar:** INV-01, BR-07/08/10; AT-02/06, UI12.
 
 ### IP-13 — CSV aktarımı ve korumalı dışa aktarma
+
+**Uygulama kaydı:** [ip13-csv.md](ip13-csv.md). Ürün içe aktarma ve korumalı dışa aktarma `/yonetim/aktarimlar` sayfasına bağlandı. Yapısal ön doğrulama, grup bazlı kalıcı ilerleme ve satır/kayıt hataları uygulanmıştır.
 
 **Amaç:** Kataloğu toplu yönetmek ve veriyi güvenli dışarı alabilmek. **Bağımlılık:** IP-06/10/11/12.
 
@@ -332,26 +341,41 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** Son kullanım yarışı, sınır tarihi, uygunsuz müşteri, çakışma ve kuruş dağılımı; önizleme hak tüketmez. **Bitiş:** Checkout bu motoru kullanabiliyor; eski siparişin indirim kopyası değişmiyor. **Bağlar:** PRM-01, BR-01/02/08; AT-08/09, UI15.
 
+**Uygulama kaydı:** [ip16-promotions.md](ip16-promotions.md). Kural motoru, yönetim ekranı, kişisel atama, hak rezervasyonu ve worker süre çözümü yerelde uygulandı. IP-18 checkout bu iç adaptöre gerçek sepet/sipariş niyetiyle bağlanacak; gerçek işletme kampanya ve iade politikaları H05 girdisi olarak açık.
+
 ### IP-17 — Kargo uygunluğu ve ücret hesabı
 
-**Amaç:** Ödeme öncesi doğru teslimat seçeneği ve tutar üretmek. **Bağımlılık:** IP-03/08/09.
+**Amaç:** Ödeme öncesi doğru teslimat seçeneği ve tutar üretmek. **Bağımlılık:** IP-03/08/09. IP-17 üç sıralı alt pakete bölünmüştür; bir alt paket tamamlanmadan sonraki alt paket kapanmaz.
 
-1. Türkiye adres uygunluğu ve desteklenen il/ilçe/bölge kurallarını yapılandır.
-2. Sabit ücret, ücretsiz kargo eşiği ve gerekiyorsa ağırlık/desi tarifesini açık birim/formülle uygula.
-3. Admin ayar/önizleme ekranı; adres/sepet değişiminde teklif yenileme ve tarife sürümü ekle.
-4. Taşıyıcı yetenek sözleşmesini tanımla; API yoksa onaylı manuel gönderi yöntemiyle ücret hesabını karıştırma.
+#### IP-17.1 — Türkiye adres uygunluğu
 
-**Doğrulama:** Eşik altı/üstü, kampanyalı sepet, desteksiz adres, adres değişimi ve farklı paket ölçüsü. **Bitiş:** IP-18 toplamı gerçek kargo kuralıyla hesaplayabiliyor. **Dışı:** Gönderi/etiket üretimi; IP-21. **Bağlar:** SHP-01, CHK-01, INT-01/02 V1 kısmı; AT-32/33.
+Adres normalizasyonu, Türkiye ülke/il doğrulaması, yapılandırılabilir il-ilçe/posta kodu izin ve engel kuralları uygulanır. Sonuç sabit bir neden kodu ve kural sürümü taşır; ücret hesabı veya taşıyıcı çağrısı yapmaz.
+
+**Bitiş:** IP-17.2 bir adresi deterministik biçimde kabul/red edebilir. **Uygulama kaydı:** [ip17-address-eligibility.md](ip17-address-eligibility.md). **Durum:** Tamamlandı; 4/4 alt paket testi, repository lint ve typecheck geçti.
+
+#### IP-17.2 — Tarife, ücretsiz kargo ve ağırlık/desi
+
+17.1 sonucunu kullanan sürümlü sabit ücret, eşik üstü ücretsiz kargo ve açık birim/formülle ağırlık/desi hesaplanır. Sepet/kampanya toplamı istemciden alınmaz; IP-18 teklifine taşınacak kargo snapshot'ı üretilir. Adres değişiminde eski teklif yeniden kullanılmaz.
+
+**Bitiş:** IP-18 doğru adres ve sepet girdileriyle kargo tutarını tekrar üretilebilir biçimde alır. **Uygulama kaydı:** [ip17-shipping-tariffs.md](ip17-shipping-tariffs.md). **Durum:** Uygulandı; 7/7 alt paket testi, repository lint/typecheck ve tüm test zinciri geçti.
+
+#### IP-17.3 — Yönetim ayarları ve taşıyıcı yetenek sözleşmesi
+
+Tarife ve uygunluk kurallarının yönetim ekranında sürümlü, mağaza kapsamlı ve yetki kontrollü düzenlenmesi; önizleme; manuel yöntem ile taşıyıcı API yeteneklerinin ayrıştırılması uygulanır. Sağlayıcı yoksa etiket/gönderi varmış gibi davranılmaz.
+
+**Bitiş:** Yönetici hangi yöntemin etkin ve doğrulanmış olduğunu görebilir; IP-21 gönderi işlemleri yalnız desteklenen yetenekleri çağırır. **Durum:** Tamamlandı; kargo ayarları mağaza kapsamlı sürümlere bağlandı, eski kayıtlar için güvenli varsayılan eklendi, geçersiz tarife/JSON reddediliyor, yetki ve stale-version kontrolleri korunuyor; manuel yöntem yalnız `manual` adaptörü ve kayıt yeteneği sunuyor, etiket/takip desteklenmiyor. Ayar DB testi 8/8, typecheck ve lint geçti.
+
+**Ortak doğrulama:** Eşik altı/üstü, kampanyalı sepet, desteksiz adres, adres değişimi ve farklı paket ölçüsü. **Dışı:** Gönderi/etiket üretimi; IP-21. **Bağlar:** SHP-01, CHK-01, INT-01/02 V1 kısmı; AT-32/33.
 
 ### IP-18 — Sepet, fiyat teklifi ve checkout servisleri
 
 **Amaç:** Müşteri ekranlarından bağımsız güvenilir satın alma servisleri. **Bağımlılık:** IP-12/14/15/16/17.
 
 1. **18.1 Sepet:** Misafir/üye sahipliği, satır/adet, süre ve girişte birleştirme; stok sınırına uygun davranış.
-2. **18.2 Teklif:** Fiyat, vergi, uygun indirim, kargo, satır dağılımı, nihai toplam; sürüm ve geçerlilik. İstemci toplamına güvenme.
-3. **18.3 Checkout:** Adres/fatura/iletişim ve sözleşme teyidi; stok/kupon tutma; tekrar güvenli komut anahtarı.
-4. **18.4 Değişim:** Fiyat/stok/yayın/kargo değişince teklifin yenilenmesi ve müşteri kabul sözleşmesi. Sepete eklemek stok garantisi değildir.
-5. **18.5 Sonuç:** IP-19 siparişine bağlanacak tutarlı teklif ve niyet; süre dolumu/bilinmeyen ödeme politikası.
+2. **18.2 Teklif:** Fiyat, vergi, uygun indirim, kargo, satır dağılımı, nihai toplam; sürüm ve geçerlilik. İstemci toplamına güvenme. **Durum:** Sunucu fiyat/vergi/stok yanında mağaza kargo ayarı ve promotion adapter'ından kargo/indirim hesabı yapıyor; TRY snapshot tutuluyor.
+3. **18.3 Checkout:** Adres/fatura/iletişim ve sözleşme teyidi; stok/kupon tutma; tekrar güvenli komut anahtarı. **Durum:** Checkout intent, idempotency çakışma kontrolü, adres snapshot, zorunlu aydınlatma/sözleşme kanıtı ve `/api/checkout` runtime bağlantısı tamamlandı; stok ve kupon rezervasyonu aynı intent kaynağıyla tutuluyor.
+4. **18.4 Değişim:** Fiyat/stok/yayın/kargo değişince teklifin yenilenmesi ve müşteri kabul sözleşmesi. **Durum:** Her teklif üretiminde güncel katalog/stok/kargo ayarı tekrar okunuyor; eski sepet sürümü, eski teklif veya süresi geçmiş teklif reddediliyor. Sepete eklemek stok garantisi değildir.
+5. **18.5 Sonuç:** IP-19 siparişine bağlanacak tutarlı teklif ve niyet; süre dolumu/bilinmeyen ödeme politikası. **Durum:** `started` → `reserved` geçişi rezervasyon başarısına bağlı; başarısızlıkta intent `failed`, stok/kupon geri alma ve 15 dakikalık tutma süresi uygulanıyor. Sipariş/ödeme oluşturma bilinçli olarak IP-19/IP-20'de.
 
 **Doğrulama:** İstemci fiyatı bozma, çift tıklama/iki sekme, sepet birleşmesi, son stok/kupon, değişen adres/fiyat. **Bitiş:** API/servis testleriyle doğru teklif ve rezervasyon; henüz müşteri görsel checkout'u değil. **Bağlar:** CART-01, CHK-01, INV-01, PRM-01; AT-01/02/07/08/09.
 
@@ -380,6 +404,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** Yanlış imza/tutar; 100 tekrar; süreç kesintisi; geç ödeme; iki sekme. **Bitiş:** Gerçek test hesabıyla en az misafir ve doğrulanmış test üyesi siparişi tek kez kesinleşiyor; G2'nin servis kısmına kanıt var. Sandbox yoksa paket Engelli, mock sonucu gerçek test yerine geçmez. **Dışı:** Gerçek para tahsilatı. **Bağlar:** PAY-01, BR-03/04/09/10; AT-03/04/05/06/07.
 
+**Uygulama kaydı:** [ip20-paytr.md](ip20-paytr.md). Resmî iFrame token/hash adaptörü, kalıcı deneme/bildirim kayıtları, tekrar güvenli callback, stok/kupon kesinleştirme ve outbox altyapısı tamamlandı. PayTR başvurusu, test kimlikleri ve erişilebilir HTTPS bildirim adresi olmadığı için gerçek sandbox testi yapılmadı; paket H02/H06 nedeniyle **Engelli**, G2 açık.
+
 ### IP-21 — Hazırlama, paket, gönderi ve takip
 
 **Amaç:** Doğru ödenmiş satırları izlenebilir paketlere dönüştürmek. **Bağımlılık:** IP-17/19/20; H03 taşıyıcı yöntemi.
@@ -390,6 +416,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 4. Kısmi gönderi, teslimat sorunu, tekrar/yanlış sıra bildirimi, belirsiz sonuç ve çift etiket engelini uygula.
 
 **Doğrulama:** Bir sipariş iki paket, tekrar komutu, API kesintisi ve gerçek taşıyıcı yeteneği. **Bitiş:** Kargo yöntemi otomatik veya açıkça onaylı manuel süreç olarak uygulanmış, adetler tutarlı. **Bağlar:** SHP-01, ORD-01; AT-11/12/28, UI16.
+
+**Uygulama kaydı:** [ip21-fulfillment.md](ip21-fulfillment.md). Ödenmiş sipariş şartı, hazırlama, paket/satır/adet ve kalan miktar, kısmi gönderi, manuel takip, teslim/sorun durumları ve tekrar güvenli komutlar uygulandı. Mevcut yöntem açıkça manuel; otomatik etiket/taşıyıcı takibi gösterilmiyor. Gerçek DB zinciri geçti; durum **Tamamlandı (manuel yöntem)**.
 
 ### IP-22 — İptal, ürün/para iadesi ve mutabakat
 
@@ -403,6 +431,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** İki kısmi iade toplamı tahsilatı aşmaz; tekrarda ikinci para çıkışı yok; talep açmak stok artırmaz; belirsiz sonuç tamamlandı gösterilmez. **Bitiş:** Satış sonrası bütün V1 para/ürün yolları ve yetkileri çalışır. **Bağlar:** ORD-02, PAY-01, INV-01, BR-06/08; AT-10/11, UI14.
 
+**Uygulama kaydı:** [ip22-returns-refunds.md](ip22-returns-refunds.md). İptal ayrımları, fiziksel iade ve ayrı stok kararı, adet bazlı/orijinal dağılımlı parasal iade, yeniden doğrulama, belirsiz sonuç, tekrar güvenliği, finans hareketi ve mutabakat uygulandı. Gerçek DB doğrulaması geçti. PayTR hesabı olmadığı için gerçek sağlayıcı iade testi açık; uygulama kapsamı **Tamamlandı (referanslı dış süreç)**, sağlayıcı kanıtı IP-20 ile engelli.
+
 ### IP-23 — Fatura ve muhasebe süreci
 
 **Amaç:** Satış ve iadenin işletmenin gerçek belge süreciyle izlenmesi. **Bağımlılık:** IP-14/19/20/22; H05 işletme/mali müşavir yöntemi.
@@ -413,6 +443,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 4. Örnek satış ve kısmi iadenin tutar/vergi/belge bağlantısını işletme uzmanına kontrol ettir; açık konuyu kaydet.
 
 **Doğrulama:** Belge referansı siparişle doğru bağlı; sipariş özeti fatura adıyla sunulmuyor; gereksiz kimlik numarası zorunluluğu yok. **Bitiş:** Otomatik veya onaylı dış belge süreci çalışır. **Bağlar:** FIN-01, LEG-01; AT-10/13/30, UI16.
+
+**Uygulama kaydı:** [ip23-invoicing-accounting.md](ip23-invoicing-accounting.md). Belge modeli, sipariş/iade bağlantısı, özel PDF erişimi, korumalı muhasebe CSV'si ve yanlış fatura iddiasını önleyen dış süreç durumları uygulandı; DB senaryosu geçti. Gerçek e-belge sağlayıcısı ve mali müşavir örnek kontrolü verilmediği için altyapı **Tamamlandı**, işletme kabulü **H05 nedeniyle Engelli**.
 
 ### IP-24 — Gerçek dashboard, analitik ve raporlar
 
@@ -426,6 +458,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** Elle veri kümesinde 3 sipariş, 2 ödenen, 280 TRY net ürün satışı, 120 TRY iade ve 190 TRY ortalama; test verisi tanımıyla. Tarih sınırları ve yetkisiz finans alanı kontrolü. **Bitiş:** Yönetici gerçek kayıtlarla bütün önemli işlerini görüyor; ölçülmeyen alan açık. **Bağlar:** ADM-01, ANA-01/02; AT-20/21, UI04–08.
 
+**Uygulama kaydı:** [ip24-analytics.md](ip24-analytics.md). Ana ekran sentetik kaynak yerine gerçek sipariş/ödeme/iade/üye verisine bağlandı; satış, ürün, müşteri, kampanya ve operasyon raporları ile izinli CSV hazır. Davranış hunisi için müşteri UI olay kaynağı IP-27–29 bağımlılığı açık.
+
 ### IP-25 — İşlemsel bildirimler ve destek yönetimi
 
 **Amaç:** Müşteri iletişimi ve yönetici iş takibinin güvenilir tamamlanması. **Bağımlılık:** IP-06/15/19/21/22.
@@ -438,6 +472,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** E-posta kesintisinde sipariş korunur; toparlanmada kontrolsüz tekrar yok; destek/özel belge sahipliği doğru. **Bitiş:** İşlemsel ileti ve admin destek akışı gerçek yerel testle çalışıyor; üretim gönderen alan adı H04/IP-31'de doğrulanacak. **Bağlar:** MSG-01, SUP-01, CRM-01, OPS-02; AT-28/30.
 
+**Uygulama kaydı:** [ip25-notifications-support.md](ip25-notifications-support.md). Yönetici panelindeki boş iş listeleri ve genel arama gerçek kayıtlara bağlandı; müşteri destek arayüzü IP-28, üretim posta göndericisi H04/IP-31 kapsamında.
+
 ### IP-26 — Müşteri mağazası tasarımı
 
 **Amaç:** Boş bırakılan müşteri bölümünü kullanıcı girdisiyle belirlemek. **Bağımlılık:** IP-07/14; müşteri tasarım referansı veya açık yönlendirme.
@@ -447,7 +483,7 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 3. Güvenli tema alanları, banner boyutları, içerik şeması, önizleme ve yayın davranışını kesinleştir.
 4. Kritik müşteri görevlerini gösterilebilir tasarım akışıyla incele; uygulanacak kararları kaydet.
 
-**Doğrulama:** Müşteri ekran kapsamı eksiksiz; sırf referans yok diye AI'ın seçtiği rastgele tema kullanılmıyor. **Bitiş:** IP-27–29 için somut tasarım ve akış sözleşmesi var. **Şu an:** Bu paket planlıdır; müşteri bölümü hâlâ boştur. **Bağlar:** UX-01, A11Y-01, WEB-01/02/03, CART-01, CHK-01, ACC-01/02, CMS-01.
+**Doğrulama:** Müşteri ekran kapsamı eksiksiz; sırf referans yok diye AI'ın seçtiği rastgele tema kullanılmıyor. **Bitiş:** IP-27–29 için somut tasarım ve akış sözleşmesi var. **Şu an:** `design müşeri.md` B01–B36 ve `/magaza-tasarim` altında sekiz üretilmiş fotoğrafla etkileşimli tasarım önizlemesi hazırdır. Kullanıcı görsel/görev kabulü açık olduğu için **İncelemede**. Gerçek katalog, CMS, hesap ve ödeme bağlantıları IP-27–29 kapsamındadır. [Uygulama kaydı](ip26-storefront-design.md). **Bağlar:** UX-01, A11Y-01, WEB-01/02/03, CART-01, CHK-01, ACC-01/02, CMS-01.
 
 ### IP-27 — Müşteri kataloğu, içerik teması ve SEO
 
@@ -461,6 +497,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** Taslak ürün sızmaz; varyant doğru; 24 ürünlük başlangıç sayfalaması ve küçük türevler; gerçek fiyat/stok ile SEO verisi uyuşur. **Bitiş:** Gerçek kataloğun müşteri keşfi ve tema alanları çalışır. **Bağlar:** WEB-01/02/03, CMS-01, SEO-01, SUP-01; AT-22/23/24.
 
+**Uygulama kaydı:** [IP-27/28](ip27-28-storefront-account.md). Gerçek mağaza `/`, yönetilebilir düzen `/yonetim/icerik/magaza`; sentetik tasarım `/magaza-tasarim` olarak korundu. PostgreSQL yayın/filtre/sayfalama testleri, 19 web etkileşim testi, üretim derlemesi ve 20 gerçek mağaza sayfası HTTP kontrolü geçti. Mevcut mağazada yayımlanmış ürün olmadığından ürün URL'si/JSON-LD HTTP kontrolü bu yerel katalogda örnek çalıştırmadı; ürün/varyant/stok sözleşmesi ayrı DB ve arayüz örneklerinde doğrulandı. Tarayıcı görüntüsüyle görsel kabul ve IP-30 matrisi ayrıca açık.
+
 ### IP-28 — Müşteri hesabı, kupon ve destek arayüzü
 
 **Amaç:** IP-15/25 servislerini onaylı müşteri tasarımıyla sunmak. **Bağımlılık:** IP-15/25/26/27.
@@ -471,6 +509,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 4. Yanlış/süresi geçmiş bağlantı, Google reddi, gönderim kesintisi ve kişisel veri erişim hatalarını tasarıma göre tamamla.
 
 **Doğrulama:** Başka müşterinin sipariş/kupon/dosyasına erişilemiyor; yalnız aynı e-posta yazılarak sahiplik alınamıyor; misafir alışverişe üyelik dayatılmıyor. **Bitiş:** Hesap/misafir/destek uçtan uca çalışır; açılmamış Google seçeneği görünmez. **Bağlar:** ACC-01/02, SUP-01, CRM-01; AT-17/18/30.
+
+**Uygulama kaydı:** [IP-27/28](ip27-28-storefront-account.md). Mevcut müşteri doğrulama/parola/e-posta değişimi testi ve yeni sahiplik/kupon/misafir/iade DB kontrolleri geçti; anonim hesap, taslak medya, yönetim ve fatura HTTP erişimi reddedildi. Geçersiz e-posta bağlantısı tasarlanmış hata ekranına yönlenir. Üretim e-posta sağlayıcısı ve gerçek Google testi H04/IP-31 bağımlılığıdır; yerel test göndericisi gerçek teslim kanıtı sayılmadı.
 
 ### IP-29 — Müşteri sepeti, checkout ve sonuç ekranları
 
@@ -484,6 +524,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 
 **Doğrulama:** Misafir ve test üyesi gerçek sandbox alışverişi; iki sekme, geri/yenileme, değişen fiyat/stok, yanlış callback, geç sonuç. **Bitiş:** Müşteri → ödeme → admin sipariş → kargo/iade zinciri aynı kayıtlarda çalışır. **Bağlar:** CART-01, CHK-01, PAY-01, LEG-01; AT-01/03/04/05/06/07/19/20.
 
+**Uygulama kaydı:** [IP-29](ip29-customer-checkout.md). Sepet ve checkout gerçek servislere, sonuç yalnız sunucu ödeme durumuna bağlandı. 22 UI testi, IP-29 için 11 DB testi ve 2 mevcut servis DB regresyonu, üretim build ve 22 sayfalık HTTP kontrolü geçti; değişen fiyat/kupon, iki sekme, güvenli tekrar, yanlış/geç bildirim ve aynı kayıtta admin/kargo/iade doğrulandı. Mevcut mağazada ödeme bağlantısı yapılandırılmadı ve yayımlanmış ürün yok; gerçek sağlayıcıyla sandbox alışverişi yapılmadı. Bu kabul kanıtı H02/H06/IP-31 bağımlılığı olarak açık tutulur; kontrollü test yanıtları gerçek PayTR kanıtı sayılmaz.
+
 ### IP-30 — Bütünsel kalite ve kapasite
 
 **Amaç:** Önceki paketlerin kanıtlarını tamamlamak ve kalan bütünleşme risklerini kapatmak. **Bağımlılık:** IP-13/24/25/27/28/29.
@@ -494,6 +536,8 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 4. 500 ürün/2.500 ve 1.000 ürün/5.000 kaynak görsel; gerçekçi varyant/geçmiş sipariş; eşzamanlı checkout ve arka plan görsel/CSV yükü altında ölç.
 5. Sorgu planı, p95, hata oranı, DB/bellek/disk/inode ve medya kalitesini kaydet; önerilen hedefleri ölçülen sonuçtan ayır.
 6. Açık kusurları önem/etki/sorumlu ile sınıflandır; yalnız gereken regresyonları tekrar çalıştır.
+
+**Uygulama kaydı:** [IP-30 kalite/kapasite raporu](ip30-quality-capacity.md), [AT/UI/SF kabul matrisi](ip30-acceptance.md) ve [manuel kabul formu](../test/ip30/manual-checklist.md). Yarım kalan sorgu/indeks, satış sıralaması belleği ve checkout hazırlık düzeltmeleri tamamlandı. 182 test kaydı, son üretim build, açılış/sağlık, 6 güvenlik HTTP ve 22 mağaza sayfası geçti; build ile çakışan ilk HTTP denemeleri ve başarılı tekrarlar ayrı saklandı. İki ölçekte toplam 40 checkout tutar/stok/işlem hatası olmadan tamamlandı. Yüklü katalog p95 293,2 ms / 498,0 ms; 1.000 ürün soğuk sıralama 693,7 ms ve submit 1.067,8 ms ile önerilen sınırların üstünde. Gerçek cihaz/ekran okuyucu ve işletme temsilcisi görev oturumu açık; paket incelemededir.
 
 **Doğrulama:** Kritik finansal hatada tolerans yok; her V1 için gerçek sonuç ve kanıt; otomatik tarama yanında manuel kontrol. **Bitiş:** Yerel yayın adayı hazır; hosting/restore/üretim kontrolleri IP-31–34'te ayrıca açık. **Dışı:** “Bütün testler finalde başlasın” yaklaşımı. **Bağlar:** SEC-01, PERF-01, A11Y-01, DAT-02 ve bütün V1.
 
@@ -557,6 +601,59 @@ Davet/kurtarma mesajları bu aşamada gönderici arayüzü ve güvenli test yaka
 5. Yeni özellik talebini bakım hatasından ayır; kapsam/efor/gider etkisini kaydet.
 
 **Bitiş:** Bu sürekli yaşam döngüsüdür; her bakım/güncelleme kendi tamamlanabilir görevi olarak açılır. İlk canlı teslim için bütün gelecekteki bakım işlerinin yapılması beklenmez. **Bağlar:** REP-03, OPS-01/02, F12.
+
+### IP-36 — Yönetim bildirimleri, başlangıç stoğu ve sütun sıralama
+
+**Amaç:** Yönetici yeni sipariş ve talepleri panel açıkken fark etsin; stok sorunlarını kaçırmasın; ürün ekleme ve liste yönetimi günlük kullanıma uygun olsun. **Öncelik:** Kullanıcının 9 Kasım ek talebiyle ilk yürütülecek ek paket; IP-31–35'in numaraları ve açık kabul işleri korunur.
+
+1. Bildirim kapsamı: her yeni sipariş (ödemesi bekleniyor/ödendi ayrımıyla), müşteri destek talebi ve yeni müşteri mesajı, iptal/iade/para iadesi talebi, mahremiyet/hak talebi, ödeme incelemesi ve teslim/entegrasyon hatası. İç not veya yöneticinin kendi cevabı yeni müşteri talebi gibi gösterilmez.
+2. Stok hesabı fiziksel − satılamaz − rezerve üzerinden yapılır. Etkin/arşivlenmemiş varyantlarda tükenen ve azalan stok ayrılır; başlangıç düşük stok eşiği 5 adettir ve bildirim merkezinden mağaza için ayarlanabilir. Tekrar yenileme aynı uyarıyı çoğaltmaz; stok düzelince uyarı çözülür, yeniden eşik altına düşerse yeniden okunmamış olur. Taslak ürün uyarısı taslak olarak açıkça etiketlenir.
+3. Bildirimler mağaza ve yetkiye göre sınırlandırılır; sipariş görme yetkisi olmayan kullanıcıya sipariş/müşteri ayrıntısı, finans yetkisi olmayana para iadesi ayrıntısı verilmez. Tekrarlı callback/yenileme aynı olayı iki kez üretmez; aynı talebe yeni müşteri mesajı okundu durumunu yeniden açar.
+4. Zil üzerinde toplam okunmamış sayacı; okunmamış/tümü ve tür/önem filtreleri, açıklama/tarih/ilgili kayda bağlantı; tekil okundu/okunmadı ve yalnız mevcut görünür kayıtları toplu okundu yapma. Okundu bilgisi her ekip üyesi için ayrı ve kalıcıdır; panel yenilenince kaybolmaz. Eski kayıtlar sayfalama ile ulaşılabilir, 50 satırlık kesilme sessizce bildirim kaybettirmez.
+5. Panel görünürken en geç 30 saniyelik yenileme, pencereye dönüşte yenileme; arka planda gereksiz sorguyu durdurma, üst üste istek ve eski yanıt yarışını önleme. Yükleniyor/boş/hata/yeniden dene ve oturum sonu durumları; hata olduğunda eski sayı başarılıymış gibi sunulmaz. Masaüstü işletim sistemi bildirimi/e-posta gönderimi bu paketin teslimi değildir.
+6. Yeni ürünün her varyantında SKU'nun hemen altında başlangıç stok adedi (0 ve pozitif tam sayı) bulunur. Ürün oluşturma ile ilk stok aynı işlemde ve tek etkide kaydedilir; yetkisiz, negatif/ondalıklı ve tekrar deneme durumları korunur. Ürün çoğaltılırken stok kopyalanmaz. Var olan varyantların stoğu geçmişi silerek değiştirilmez; düzenleme ekranında güncel stok ve stok hareketine bağlantı gösterilir.
+7. Ürün, durum, fiyat, kullanılabilir stok ve güncelleme başlıkları tıklanabilir; ilk tık varsayılan yön, ikinci tık ters yön. İşlem sütunu sıralanmaz. Filtreler/sayfa boyutu korunur, sayfa 1'e döner; sıralama tüm sorgu sonucunda sunucuda uygulanır, eşitliklerde kayıt kimliğiyle kararlı sıra ve erişilebilir aria-sort bulunur.
+
+**Kabul:** EK36-01 yeni sipariş ve her talep türü doğru bağlantı/sayıyla görünür; EK36-02 yeni mesaj yeniden okunmamış, tekrar olay tek kayıt; EK36-03 stok 6→5→0→10→0 uyarı yaşam döngüsü ve 0/5 eşik ayarı; EK36-04 A/B ve rol/Origin/oturum olumsuzları, bireysel/toplu okundu ve sayfalama; EK36-05 SKU altında 0/pozitif ilk stok, tekrar/çakışma/çoğaltma ve atomik geri alma; EK36-06 beş sütunda iki yön, tüm veri setinde filtreli sıralama ve klavye; EK36-07 ilgili DB/arayüz testleri, lint/types/üretim build ve gerçek HTTP; tarayıcı görüntüsü ancak bağlantı varsa kanıt sayılır.
+
+**Uygulama kaydı:** [IP-36 yönetim operasyonları](ip36-admin-operations.md), [otomatik kontrol özeti](../test/ip36/checks.json) ve [üretim HTTP](../test/ip36/http.json). Kalıcı/sürümlü bildirimler, 30 saniyelik sayaç, mağaza/rol ve kişisel okundu takibi, stok uyarı yaşam döngüsü, SKU altında atomik ilk stok ve beş sütunun iki yönlü sunucu sıralaması uygulandı. İlgili 59 test kaydı ve son build/HTTP kontrolleri geçti; gerçek tarayıcı bağlantısı bulunmadığından görsel kabul açık. Bu kayıt IP-36 kapanışına aittir; IP-37 ve IP-38 daha sonra aşağıdaki kapsamlarıyla uygulandı.
+
+### IP-37 — Medya kütüphanesi ve yayın/vitrin yönetimi
+
+**Amaç:** WordPress benzeri tek medya kütüphanesi ve yöneticinin kategori/koleksiyon/sözleşme yayınından müşteri görünümünü açıkça yönetebilmesi.
+
+1. Medya için ızgara/liste, arama, tür/tarih/kullanım filtreleri, sayfalama, çoklu yükleme ve ilerleme/hata/yeniden deneme; detayda önizleme, özgün dosya adı, ölçü/boyut, alternatif metin ve nerelerde kullanıldığı. Ürün/kategori/koleksiyon/ana sayfa seçicileri aynı kütüphaneden mevcut dosyayı tekrar yüklemeden seçer.
+2. Kullanılan görselin silinmesi yayın kırmaz: kullanım listesi ve engelleme; bağı koparma ile dosyayı silme ayrıdır. Mağaza/yetki kontrolü, dosya/format/piksel/istek sınırları, güvenli türevler, gizli yol gizleme ve başarısız dosya toparlama korunur. Fotoğraf düzenleme/kırpma özgünü bozmaz; uygun kadraj ve önizleme sunulur.
+3. Kategori/koleksiyon için ayrı taslak/yayın, müşteri menüsünde göster ve ana sayfada göster seçimleri; sıralama ve departman/hedef bağlantısı. Yayındaki boş kategori istenirse görünür ve anlaşılır boş ürün durumu açılır; ürün sayısı sıfır diye yönetici seçimi sessizce yok sayılmaz. Taslak/arşiv ve yayımlanmamış üst kategori müşteriye sızmaz.
+4. Başlangıç yerleşimi iki koleksiyona uygun olur; sayı sonradan artırılabilir. İsimler/ürünler yönetimden belirlenir; sahte koleksiyon veya ürün gerçek kataloğa eklenmez. Çok sayıda kategori menü/mobil ve ana sayfa yerleşimini taşırmaz; hepsi elle kod değişikliği olmadan yönetilir.
+5. Ana sayfa kategori ve koleksiyon alanlarında seç/sırala/önizle/yayınla; düzenleyicideki seçimler ile müşteri sayfası aynı kaynağı kullanır. Yenileme sonrası ve doğrudan kategori/koleksiyon URL'sinde tutarlılık; içerik yayını, menü seçimi ve ana sayfa yerleşimi ayrı kavramlar olarak anlaşılır.
+6. Ana sayfaya alınacak kategori/koleksiyon için kapak, alternatif metin ve kadraj istenir. Kategori kartı 3:4 (öneri 900×1200 px), koleksiyon kapağı 16:9 (öneri 1600×900 px); kesin minimumlar gerçek bileşen boyutlarıyla birlikte editörde belirtilir, uygunsuz görsel uyarılır ve kadraj önizlenir. Ürün galerisi fotoğrafı otomatik olarak kategori resmi sayılmaz.
+7. İçerik/sözleşmelerde yayın, alt barda göster ve ödeme adımında göster seçenekleri ayrılır; başlık/sıra/bağlantı yönetilir. Sürüm/değişmez sipariş kopyası korunur. Zorunlu ön bilgilendirme/mesafeli satış belgesi yanlışlıkla kapatılırsa checkout hazırlığı açık hatayla engellenir; zorunlu teyit sessizce atlanmaz. İsteğe bağlı içerik kapatılabilir; pazarlama izni zorunlu alışveriş onayıyla birleştirilmez.
+
+8. 9 Kasım ek talebi: müşteri teslimat/fatura/kayıtlı adresleri ve yönetimin manuel sipariş/adres düzeltmesinde aynı sürümlü Türkiye il–ilçe kaynağı kullanılır. İl değişince ilçe temizlenir; seçilen ilçenin o ile bağlı olduğu kayıt/checkout/fatura/kargo/yönetim servislerinde de doğrulanır. Dış kaynak kesintisi checkout’u durdurmaz; geçersiz eski kayıt yeniden seçtirilir. Kaynak/tarih/lisans ve güncelleme yolu belgelenir.
+
+**Kabul:** EK37-01 medya yükle/seç/ara/detay/kullanım/silme ve A/B; EK37-02 yayımlanmış boş kategori + dolu kategori, çok kategori ve iki koleksiyon; EK37-03 menü/ana sayfa bayraklarının tüm kombinasyonları, sıralama ve mobil taşma; EK37-04 görsel boyut/kadraj/alt metin ve bozuk dosya; EK37-05 sözleşme footer/checkout seçenekleri, sürüm ve zorunlu onaysız ilerleyememe; EK37-06 taslak/yayın/önizleme ve gerçek müşteri sayfası/HTTP doğrulaması; EK37-07 81 il/973 ilçe, Türkçe/ASCII adlar, il değişiminde sıfırlama, yanlış il–ilçe ve doğrudan API olumsuzları.
+
+**Uygulama kaydı:** [IP-37 medya/yayın/adres raporu](ip37-media-publishing.md), [kontrol özeti](../test/ip37/checks.json), [üretim HTTP](../test/ip37/http.json). Ortak dosya seçimi, menü/ana sayfa bayrakları, boş kategori görünürlüğü, iki koleksiyona uygun büyüyebilir kapak alanı, boyut/kadraj, sözleşme yayın/footer/checkout ve tüm adres girişlerinde bağlı il–ilçe seçimi uygulandı. Görsel kullanıcı incelemesi tarayıcı bağlantısı bulunmadığından açık; sonraki IP-38 uygulama kaydı aşağıdadır.
+
+### IP-38 — Gelişmiş arama, profesyonel SEO ve müşteri arayüzü eksikleri
+
+**Amaç:** Türkçe yazım hatalarında en yakın ilgili ürünleri buldurmak ve yönetimden yayımlanan bütün gerçek içerikte ölçülebilir SEO temeli kurmak; sıralama garantisi verilmez.
+
+1. Ürün adı, SKU, marka, kategori ve ilgili seçeneklerde Türkçe büyük/küçük harf, ı/i/İ/I ve aksan normalizasyonu. Tam SKU/ad eşleşmesi önce, sonra önek/kelime ve sınırlandırılmış benzerlik; “trko→triko” gibi hatalarda öneri ve ilgili sonuç listesi. Alakasız ürüne otomatik yönlendirme yerine kullanıcı seçimi; sonuç bulunamadığında doğru boş durum.
+2. Yazarken gecikmeli öneri, klavye/ekran okuyucu, eski yanıt iptali, mobil arama ve arama sonucu sayfası; filtre/sayfalama/geri dönüş tutarlılığı. Taslak/özel veri sızmaz. Sorgu uzunluğu, aday/sonuç sayısı, hız sınırı ve PostgreSQL indeksleri; 1.000 ürün ve farklı typo örnekleriyle kalite ve p95 raporu.
+3. Sayfa/ürün/kategori/koleksiyon için SSR başlık/açıklama, tek h1, tutarlı canonical, dil ve Open Graph; yönetimde boş/tekrarlı/uygunsuz alan uyarıları. Eski URL kalıcı yönlendirmeleri, gerçek 404 ve yayın/arşiv kuralları.
+4. Gerçek veriden Product/Offer, BreadcrumbList, Organization ve uygun liste yapılandırılmış verisi; fiyat/TRY/stok ve görünür sayfa ile tutarlılık. Olmayan yorum/yıldız veya bilinmeyen teslim/iade taahhüdü üretilmez. Şemalar güncel birincil kaynaklara göre doğrulanır.
+5. Yalnız yayımlanmış ve indekslenebilir URL'lerden sitemap/lastmod; hesap, yönetim, sepet/checkout, önizleme, iç arama ve kontrolsüz filtre URL'leri için uygun robots/noindex/canonical stratejisi. Sayfalama sayfalarının kendi içeriklerine uygun canonical; yönetim yanlışlıkla arama motoruna açılmaz.
+6. Görsel alt metni/ölçüleri, responsive kaynaklar, ilk ekran önceliği ve gecikmeli yükleme; gerçek tarayıcı varsa LCP/INP/CLS ve mobil kontrol. Taranabilir gerçek bağlantılar, breadcrumb ve boş/kaldırılan kategori davranışı. İçerik/arama indeksleri yayın değişiminde güncellenir.
+7. Teknik SEO kontrol raporu ve yeniden çalıştırılabilir testler; gerçek alan adı/Search Console/sitemap gönderimi ve saha performansı erişim gerektiren ayrı kabul olarak kaydedilir. Alan adı olmaması yerel kod/test çalışmasını durdurmaz.
+8. 9 Kasım ek talebi: müşterinin ana sayfasında kaybolan kesintisiz kayan şerit geri getirilir; footer dalgası 16 saniyeden belirgin 6 saniyelik döngüye alınır. Başlat/durdur, oturum tercihi, ekran dışı/sekme/modal duraklatma ve reduced-motion korunur. Tasarım/prototip karşılaştırmasında eksik mobil arama, aktif filtreler, gerçek ikinci kart fotoğrafı, kategori merkezi kapak/ürünleri ve tek mobil hero kaynağı tamamlanır.
+
+9. Sonraki ek kullanıcı talebi: ana sayfada kalıcı kategori keşif alanı, header sağ alanının dengelenmesi, kategori/koleksiyon yönetiminde aranabilir kitaplık ve anlaşılır yayın/kapak akışı, ürünlerde tekil/sayfa/filtre/tüm katalog seçimi ve önizlemeli toplu durum/kategori/koleksiyon/etiket işlemleri, iletişim tercihlerinin ayrı ve uygun tek eylemli kartları. Taslak kategori kendiliğinden yayımlanmaz; filtre/sürüm/rol/mağaza/tekrar güvenliği korunur.
+
+**Kabul:** EK38-01 Türkçe/typo/tam SKU/çok kelime/ilgisiz ve kötü niyetli sorgular; EK38-02 yayımlanmamış ürün ve A/B yalıtımı; EK38-03 gerçek sayfalarda metadata/canonical/JSON-LD/sitemap/robots ve eski URL; EK38-04 fiyat/stok/yayın değişiminin arama ve SEO'ya tutarlı yansıması; EK38-05 veri seti ve p95/medya ölçümü; EK38-06 gerçek sağlayıcı/tarayıcı/saha testleriyle yerel kanıtların ayrılması; EK38-07 kayan şerit/dalga ve kaybolan müşteri işlevleri karşılaştırması; EK38-08 kategori vitrini/header/yönetim UX/toplu ürün seçimi/iletişim revizyonu.
+
+**Uygulama kaydı:** [IP-38 arama/SEO/hareket raporu](ip38-search-seo-motion.md), [kontroller](../test/ip38/checks.json), [1.000 ürün ölçümü](../test/ip38/search-benchmark.json) ve [gerçek HTTP](../test/ip38/http.json). Yerel uygulama tamamlandı; gerçek tarayıcı/görsel kullanıcı kabulü ve gerçek alan adı/Search Console ayrıca açık. Sonraki kullanıcı talepleri [ek katalog UI/toplu işlem raporunda](ip38-catalog-ui-followup.md) ve [ek revizyon kanıtında](../test/ip38-followup/checks.json): 59 kayıt, son build, 11 HTTP kontrol grubu ve 22 müşteri sayfası geçti.
 
 ## 4. Harici girdiler ve bekleme işleri
 
@@ -625,4 +722,16 @@ Yeni ajan oturumu: varsa `AGENTS.md` → `work-packages.md` aktif paket/durum �
 
 ### 6.2 İlk teslimin sınırı
 
-Bu dosya bütün işi tanımlar; 36 paketin uygulanmış olduğu anlamına gelmez. IP-00 ortam envanteri ve geçici PostgreSQL bağlantı provasıyla, IP-01 çalışır uygulama iskeleti ve kalite kontrolleriyle doğrulandı. Sıradaki IP-02'dir. Gerçek ticaret işlevleri, sağlayıcı hesapları ve satın alınmış hosting henüz yoktur.
+Bu dosya bütün işi tanımlar; 39 paketin uygulanmış olduğu anlamına gelmez. IP-00 ortam envanteri ve geçici PostgreSQL bağlantı provasıyla, IP-01 çalışır uygulama iskeleti ve kalite kontrolleriyle doğrulandı. Sıradaki IP-02'dir. Gerçek ticaret işlevleri, sağlayıcı hesapları ve satın alınmış hosting henüz yoktur.
+
+### 14 Kasım 2026 — IP-38 arayüz devamı
+
+Ana sayfa kategori/yeni gelenler ve sosyal iletişim alanları uygulandı. Yönetimden sosyal hesap düzenleme mevcut yayın akışına bağlıdır. Web/content tip kontrolleri ve hedefli 12 UI/sözleşme testi geçti; görsel kullanıcı kabulü açık. Ayrıntı: [IP-38 devam kaydı](ip38-catalog-ui-followup.md).
+
+### 16 Kasım 2026 — IP-40 mağaza etkileşimleri
+
+Mevcut özellikler ve B03–B05/B24 tasarım dili korunarak gezinme, slayt/galeri, mini sepet, panel, buton ve ana sayfa keşif navigasyonu iyileştirildi. 42 arayüz testi, lint/tip/üretim derlemesi, 22 müşteri rotası ve 2 ürün sayfası geçti. Gerçek Chrome masaüstü/mobil, odak dönüşü ve reduced-motion kontrolü yapıldı; gerçek cihaz/ekran okuyucu ve Web Vitals kabulü açık. Ayrıntı: [IP-40 uygulama kaydı](ip40-storefront-interactions.md).
+
+### 16 Kasım 2026 — IP-41 yönetim listeleri
+
+Ortak sütun filtreleri, sıralama ve seçim; sipariş, destek, kampanya, kategori/koleksiyon, stok ve medyada izinli toplu eylemler eklendi. Ürünlerin mevcut sunucu sorguları korunur. Diğer yeni sütun filtreleri yüklenen kayıt kümesiyle sınırlıdır; veri tabanı genelindeki sorgu/sıralama hedefi açık kalır. 43 web ve 6 ortak UI testi; son değişikliklerde 14 hedefli regresyon geçti. [Kapsam, işlem matrisi ve doğrulama](ip41-admin-lists.md).

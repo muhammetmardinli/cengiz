@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 export const mailMessageSchema = z.object({
-  kind: z.enum(["invitation", "password-reset", "probe"]), to: z.email().max(254), name: z.string().max(100),
+  kind: z.enum(["invitation", "password-reset", "customer-verification", "customer-password-reset", "customer-email-change", "support-reply", "order-update", "probe"]), to: z.email().max(254), name: z.string().max(100),
   url: z.url().max(2_048).refine((value) => ["http:", "https:"].includes(new URL(value).protocol) && !new URL(value).username && !new URL(value).password),
+  body: z.string().min(1).max(5_000).optional(),
+  storeName: z.string().min(1).max(200).optional(),
 }).strict();
 export type MailMessage = z.infer<typeof mailMessageSchema>;
 export type DeliveryContext = { eventId: string; storeId: string; correlationId: string; createdAt: string };

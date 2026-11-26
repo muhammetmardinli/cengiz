@@ -1,0 +1,123 @@
+{
+  "at": "2026-11-09T16:33:36.4222037Z",
+  "httpChecks": 5,
+  "storefront": {
+    "pages": 22,
+    "catalogItems": 1,
+    "productPagesChecked": 1,
+    "anonymousAccess": "blocked",
+    "foreignOrigin": "blocked",
+    "paymentReady": false,
+    "untrustedPaymentReturn": "pending",
+    "robots": true,
+    "sitemap": true
+  },
+  "browserConnectionAvailable": false,
+  "realPayments": false,
+  "externalMessagesSent": false,
+  "buildId": "Gg61zWkqOq71TzXg-EB5F",
+  "status": "local_implementation_complete_pending_visual_review",
+  "manualVisualAcceptance": false,
+  "package": "IP-36",
+  "testFixtureStores": 0,
+  "nextPackage": "IP-37",
+  "tests": 59,
+  "twoScaleCapacityRepeated": false,
+  "validations": [
+    {
+      "code": 0,
+      "name": "web-lint",
+      "log": "local-data/ip36-lint-final.log"
+    },
+    {
+      "code": 0,
+      "name": "catalog-lint",
+      "log": "local-data/ip36-catalog-lint-final.log"
+    },
+    {
+      "code": 0,
+      "name": "db-lint",
+      "log": "local-data/ip36-db-lint.log"
+    },
+    {
+      "code": 0,
+      "name": "web-types",
+      "log": "local-data/ip36-types-final.log"
+    },
+    {
+      "code": 0,
+      "name": "db-types",
+      "log": "local-data/ip36-db-types.log"
+    },
+    {
+      "code": 0,
+      "name": "production-build",
+      "log": "local-data/ip36-build.log"
+    },
+    {
+      "code": 0,
+      "name": "script-lint"
+    },
+    {
+      "name": "catalog-types",
+      "code": 0,
+      "log": "local-data/ip36-catalog-types.log"
+    }
+  ],
+  "testFixtureProducts": 0,
+  "testRuns": [
+    {
+      "code": 0,
+      "name": "related-db-ui-checkout",
+      "tests": 42,
+      "log": "local-data/ip36-checks.log",
+      "failures": 0
+    },
+    {
+      "code": 0,
+      "name": "notification-http-contract",
+      "tests": 1,
+      "log": "local-data/ip36-http-unit.log",
+      "failures": 0
+    },
+    {
+      "code": 0,
+      "name": "worker",
+      "tests": 9,
+      "log": "local-data/ip36-worker-tests.log",
+      "failures": 0
+    },
+    {
+      "code": 0,
+      "name": "financial-concurrency",
+      "tests": 7,
+      "log": "local-data/ip36-financial-tests.log",
+      "failures": 0
+    }
+  ],
+  "sourceFiles": [
+    "packages/db/src/schema.ts",
+    "packages/db/drizzle/0027_brave_harrier.sql",
+    "packages/db/drizzle/0028_notification_stock_commit.sql",
+    "packages/catalog/src/contracts.ts",
+    "packages/catalog/src/service.ts",
+    "apps/web/src/components/admin-notifications.tsx",
+    "apps/web/src/components/admin-shell.tsx",
+    "apps/web/src/components/catalog/product-editor.tsx",
+    "apps/web/src/components/catalog/product-list.tsx",
+    "apps/web/src/components/catalog/product-sort.ts",
+    "apps/web/src/lib/admin-notifications.ts",
+    "apps/web/src/lib/notification-http.ts",
+    "apps/web/src/app/api/admin-notifications/route.ts"
+  ],
+  "sourceSha256": "aa16e56d045802487bcc8b0de302e62aa7c2826860cd5aef102a312576406449",
+  "migrations": [
+    "0027_brave_harrier",
+    "0028_notification_stock_commit"
+  ],
+  "databaseTargets": [
+    "development",
+    "test"
+  ],
+  "httpBuildVerified": true
+}

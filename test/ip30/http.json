@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-09T14:37:15.173Z",
+  "productionBuild": true,
+  "node": "v24.19.0",
+  "results": [
+    {
+      "name": "CSP nonce matches all scripts, changes per request and overrides untrusted headers",
+      "passed": true
+    },
+    {
+      "name": "Admin login and unknown pages receive CSP and standard security headers",
+      "passed": true
+    },
+    {
+      "name": "Private API responses cannot be cached",
+      "passed": true
+    },
+    {
+      "name": "Unauthenticated malformed media is rejected before multipart decoding",
+      "passed": true
+    },
+    {
+      "name": "Storefront mutation rejects foreign Origin",
+      "passed": true
+    },
+    {
+      "name": "Preview pages and generated assets still resolve under security middleware",
+      "passed": true
+    }
+  ]
+}

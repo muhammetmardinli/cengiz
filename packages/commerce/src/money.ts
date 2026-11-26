@@ -11,7 +11,8 @@ export type QuoteLine = {
 export type Discount =
   | { kind: "none" }
   | { kind: "product-percent"; lineId: string; basisPoints: number }
-  | { kind: "order-fixed"; amountMinor: bigint };
+  | { kind: "order-fixed"; amountMinor: bigint }
+  | { kind: "line-amounts"; amounts: ReadonlyMap<string, bigint> };
 
 export type CalculatedLine = {
   id: string;
@@ -81,6 +82,7 @@ export function calculateQuote(input: {
   discount: Discount;
   shippingMinor: bigint;
   shippingTaxBasisPoints: number;
+  shippingDiscountMinor?: bigint;
 }) {
   if (input.currency !== "TRY") throw new RangeError("V1 yalnız TRY destekler");
   assertNonNegative(input.shippingMinor, "Kargo");
@@ -105,6 +107,12 @@ export function calculateQuote(input: {
     const total = gross.reduce((sum, line) => sum + line.grossMinor, 0n);
     if (discount.amountMinor > total) throw new RangeError("İndirim ürün toplamını aşamaz");
     discountByLine = allocateMinor(discount.amountMinor, gross.map((line) => ({ id: line.id, weight: line.grossMinor })));
+  } else if (discount.kind === "line-amounts") {
+    for (const [id, amount] of discount.amounts) {
+      const target = gross.find((line) => line.id === id);
+      if (!target || amount < 0n || amount > target.grossMinor) throw new RangeError("Geçersiz satır indirimi");
+    }
+    discountByLine = new Map(gross.map((line) => [line.id, discount.amounts.get(line.id) ?? 0n]));
   }
   const lines: CalculatedLine[] = gross.map((line) => {
     const discountMinor = discountByLine.get(line.id) ?? 0n;
@@ -122,12 +130,15 @@ export function calculateQuote(input: {
       refundableUnitsMinor: [...refundable.values()],
     };
   });
-  const shippingTaxMinor = taxFromPayable(input.shippingMinor, input.shippingTaxBasisPoints, input.taxMode);
+  const shippingDiscountMinor = input.shippingDiscountMinor ?? 0n;
+  if (shippingDiscountMinor < 0n || shippingDiscountMinor > input.shippingMinor) throw new RangeError("Geçersiz kargo indirimi");
+  const shippingPayableMinor = input.shippingMinor - shippingDiscountMinor;
+  const shippingTaxMinor = taxFromPayable(shippingPayableMinor, input.shippingTaxBasisPoints, input.taxMode);
   const lineTotalMinor = lines.reduce((sum, line) => sum + line.payableMinor, 0n);
   const payableMinor = input.taxMode === "inclusive"
-    ? lineTotalMinor + input.shippingMinor
-    : lineTotalMinor + input.shippingMinor + shippingTaxMinor;
-  return { currency: input.currency, taxMode: input.taxMode, lines, shippingMinor: input.shippingMinor, shippingTaxMinor, payableMinor };
+    ? lineTotalMinor + shippingPayableMinor
+    : lineTotalMinor + shippingPayableMinor + shippingTaxMinor;
+  return { currency: input.currency, taxMode: input.taxMode, lines, shippingMinor: input.shippingMinor, shippingDiscountMinor, shippingTaxMinor, payableMinor };
 }
 
 export function refundableMinor(line: CalculatedLine, unitIndices: readonly number[]) {

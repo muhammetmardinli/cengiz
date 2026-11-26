@@ -1,0 +1,262 @@
+{
+  "at": "2026-11-09T19:34:48.030Z",
+  "package": "IP-38",
+  "buildId": "WQSp8O46_Su4SEbZx_UMN",
+  "tests": {
+    "distinctRecords": 91,
+    "fullRun": {
+      "records": 90,
+      "passed": 90,
+      "failed": 0,
+      "log": "local-data/ip38-checks.log"
+    },
+    "finalPolicyUI": {
+      "records": 5,
+      "passed": 5,
+      "newDistinctRecords": 1,
+      "log": "local-data/ip38-ui-final.log"
+    },
+    "afterFinalPricingQuery": {
+      "search": 6,
+      "catalogMediaPublication": 13,
+      "checkout": 13,
+      "failed": 0
+    },
+    "notes": "Node counts include parent records. Repeated records are not added to distinctRecords. A slow-query timeout and earlier HTTP setup assertions were corrected; only final successful reruns are counted."
+  },
+  "productionHttp": {
+    "at": "2026-11-09T19:33:32.830Z",
+    "buildId": "WQSp8O46_Su4SEbZx_UMN",
+    "passed": true,
+    "checks": [
+      "live moving strip, footer wave and mobile search present",
+      "six-second wave, motion controls and reduced-motion CSS",
+      "actual public product SSR metadata, Product/Offer, Organization, BreadcrumbList and responsive images",
+      "public bounded suggestions without internal fields",
+      "search validation and protected SEO audit",
+      "HTTPS production policy: canonical, filtered/search noindex and genuine invalid-page 404",
+      "HTTPS sitemap only contains current public canonical URLs",
+      "robots permits real pagination and blocks private routes"
+    ],
+    "productsChecked": 1,
+    "sitemapURLsChecked": 3,
+    "httpsPolicyTest": "local child process with APP_ORIGIN=https://localhost; no DNS, deployment or provider calls",
+    "browserVisualTest": false
+  },
+  "storefrontHttp": {
+    "pages": 22,
+    "catalogItems": 1,
+    "productPagesChecked": 1,
+    "anonymousAccess": "blocked",
+    "foreignOrigin": "blocked",
+    "paymentReady": false,
+    "untrustedPaymentReturn": "pending",
+    "robots": true,
+    "sitemap": true
+  },
+  "validation": {
+    "webLint": true,
+    "catalogLint": true,
+    "contentLint": true,
+    "scriptLint": true,
+    "webTypes": true,
+    "catalogTypes": true,
+    "contentTypes": true,
+    "dbTypes": true,
+    "productionBuild": true
+  },
+  "migration": {
+    "files": [
+      "0030_lucky_prima.sql",
+      "0031_search-unicode.sql"
+    ],
+    "targets": [
+      "development",
+      "test"
+    ]
+  },
+  "searchBenchmark": {
+    "at": "2026-11-09T19:26:07.252Z",
+    "target": "isolated test PostgreSQL",
+    "products": 1000,
+    "published": 999,
+    "qualityCases": [
+      "trko",
+      "gomelk",
+      "elbse",
+      "ipek esarp",
+      "cafe"
+    ],
+    "qualityPassed": 5,
+    "samples": 20,
+    "p95Ms": 175.3,
+    "maxMs": 189.5,
+    "suggestionP95Ms": 65.9,
+    "indexAndRankingProbeMs": 22.5,
+    "baselineListProbeMs": 144.3,
+    "analyze": false,
+    "browserOrHostingMeasurement": false,
+    "cleanup": "outer transaction rolled back"
+  },
+  "cleanup": {
+    "at": "2026-11-09T19:32:39.469Z",
+    "testStoresRemaining": 0,
+    "developmentPublishedProducts": 1,
+    "developmentSearchDocuments": 1,
+    "syntheticDevelopmentFixturesCreated": false,
+    "externalMessagesSent": false,
+    "providerPaymentCalls": false
+  },
+  "browserConnected": false,
+  "manualVisualAcceptance": false,
+  "webVitalsMeasured": false,
+  "fullCapacityRerun": false,
+  "liveDeployment": false,
+  "indexingDefault": "disabled; HTTPS plus explicit STOREFRONT_INDEXING=enabled required",
+  "sourceFiles": [
+    {
+      "path": "packages/db/src/schema.ts",
+      "sha256": "10b4c45d435d85ec28c31ccb27b6dcad3c64e68f2a3a7a4927bddace7e6388ba"
+    },
+    {
+      "path": "packages/db/drizzle/0030_lucky_prima.sql",
+      "sha256": "3b0dbc27f2e785e9c6174031fb1e5e874817405a638fff4ba1fb34bb0dc49771"
+    },
+    {
+      "path": "packages/db/drizzle/0031_search-unicode.sql",
+      "sha256": "1f2e5645a87b1dea6f5648a7f02f0f5cdeae620185c07c609f0f66fa32840b16"
+    },
+    {
+      "path": "packages/catalog/src/search.ts",
+      "sha256": "212af5b18392f83263483e3069e072b5c7f8619e7d13d5ec746e5e30f4d1b7c3"
+    },
+    {
+      "path": "packages/catalog/src/storefront.ts",
+      "sha256": "e2b64e0574e36b5292fad236a98256c0b3115d1dfde21fe12f62972422b37148"
+    },
+    {
+      "path": "packages/catalog/src/storefront-contracts.ts",
+      "sha256": "975ebf496820cd024385afbe818a3879dbec54cd1102be2b6660c6c3b5c514ef"
+    },
+    {
+      "path": "packages/catalog/src/media.ts",
+      "sha256": "8a8d389e4946afb87694856eab0def1b6e117f6cb2efd880df8ac3ba03b3459d"
+    },
+    {
+      "path": "packages/content/src/contracts.ts",
+      "sha256": "8e320554a6198ee25400c5a2d07444ce51648d8e56401e7cc1a070bf306b0066"
+    },
+    {
+      "path": "packages/content/src/service.ts",
+      "sha256": "c3285b8e90fa16fd0faa32d6d0429134d4a6646d0d275aaf4f1255bc67492d0f"
+    },
+    {
+      "path": "apps/web/src/lib/seo-contracts.ts",
+      "sha256": "386369aacd4af6b37ca320a206b413ca3cb6a0b46a0a164507bc92ec2cdfb3c4"
+    },
+    {
+      "path": "apps/web/src/lib/seo-audit.ts",
+      "sha256": "94a988bfcb5b0c1c7b45d1ca556bce535fc046c1476291a72b668ebe5df6e105"
+    },
+    {
+      "path": "apps/web/src/lib/storefront-metadata.ts",
+      "sha256": "e10e37285e7386b4a7076005553041d0d39c19270406743b0bd2108b688798f6"
+    },
+    {
+      "path": "apps/web/src/lib/storefront-search.ts",
+      "sha256": "dea797591df2bdf0a1e221ba78381848d82f08e0636e0463151a1db38b2a3b56"
+    },
+    {
+      "path": "apps/web/src/lib/storefront.ts",
+      "sha256": "0ce2e3f68d5b5c19f0a3d538997cbabe6af0d7bf00f64098f067f267ffd22bfb"
+    },
+    {
+      "path": "apps/web/src/components/storefront/motion.tsx",
+      "sha256": "3ba3987c10fdb91fb6638a17b65f64acb833b24070cc5398e0620debe4fcde49"
+    },
+    {
+      "path": "apps/web/src/components/storefront/search-box.tsx",
+      "sha256": "5599ed9581b1dc0c8d59b39748cd0f56c8ceba5fa1fbffa2bd2493ae7894126d"
+    },
+    {
+      "path": "apps/web/src/components/storefront/client.tsx",
+      "sha256": "d034ad780bb505b910aa5e13d57139de0b5dd1ff81b4dab481043f5c4a879ec1"
+    },
+    {
+      "path": "apps/web/src/components/storefront/server.tsx",
+      "sha256": "377cec58590b7b6b6a3481d8d2ee9482adbf910870693a318a71d2e7a233537d"
+    },
+    {
+      "path": "apps/web/src/components/storefront/page.tsx",
+      "sha256": "d3fec5498b6f622bb15df8daf165ac19ff9c4573737892bc5b0b78820589db42"
+    },
+    {
+      "path": "apps/web/src/components/storefront/storefront-live.css",
+      "sha256": "787e910fe26b1e01e31fc0dec4e3746cbc80d5f4c92d08cb1b211355381b64b0"
+    },
+    {
+      "path": "apps/web/src/components/content/content-screen.tsx",
+      "sha256": "507920931106a3053c68c62fcf57bbe286935e8cffe422d60be5b68b4f0a4688"
+    },
+    {
+      "path": "apps/web/src/components/content/seo-audit.tsx",
+      "sha256": "4218e2a090999c063abff90571addbae059d96063566050ae1f71ef6d09cda7a"
+    },
+    {
+      "path": "apps/web/src/components/catalog/seo-hints.tsx",
+      "sha256": "72c25e99f1ed304fe3bc5cce8c64fc2019da0c3a0f265e14f23e4c413f67218b"
+    },
+    {
+      "path": "apps/web/src/app/magaza-tasarim/storefront.css",
+      "sha256": "dbe592021e525a720627c05b473e45e7fc10130c05029ba4bec090cfc06c6e0f"
+    },
+    {
+      "path": "apps/web/src/app/sitemap.ts",
+      "sha256": "aa1d8d28b302a839194f36b6784e33e4e82dcaf103556fa608f10dc3b33ef281"
+    },
+    {
+      "path": "apps/web/src/app/robots.ts",
+      "sha256": "afa1a4943413cb3a9c19ef80c0dd6e6e1b71cdc2ca6e5da2d8233e06fd7daa9f"
+    },
+    {
+      "path": "apps/web/src/app/sayfa/[slug]/page.tsx",
+      "sha256": "598be3b5d3a0c1bd3fa7aeca0eca5a049c4e2527d01133e16d6dc6c3a036f329"
+    },
+    {
+      "path": "apps/web/src/app/api/admin-seo/route.ts",
+      "sha256": "0abc62e28c8dd1e5cc57336dcaed19208b7cb354e320e15bcefeaef1a0f9f665"
+    },
+    {
+      "path": "apps/web/src/app/api/storefront/[[...section]]/route.ts",
+      "sha256": "01d780977bd1cc49f78cbc172970249722f8f92dd9dfd09d48ba600955e769e8"
+    },
+    {
+      "path": "apps/web/src/app/yonetim/(panel)/icerik/seo/page.tsx",
+      "sha256": "11f9e1aca324780df0dce770e27b83fed601d38e9f8662c5b656deb72b1be071"
+    },
+    {
+      "path": "packages/catalog/tests/ip38-search.test.ts",
+      "sha256": "a14b3aae30a078f9529b3ed5e4f06941cbcfb1903d40f04db8072aed3de888d9"
+    },
+    {
+      "path": "packages/content/tests/ip38-seo.db.test.ts",
+      "sha256": "e899d80a19717f53266219232d6d227ea26652e428243d36000fd97f22cc1ece"
+    },
+    {
+      "path": "apps/web/tests/ip38-seo.test.ts",
+      "sha256": "5f852644073b6af5fba61a7639e27c44645d308e5e61b523be506d6c29a50a3c"
+    },
+    {
+      "path": "apps/web/tests/ip38-ui.test.tsx",
+      "sha256": "76c2407f6f0f4ec31228cf187dd99c74b25e21ba0d1ed78368646b977319cfd9"
+    },
+    {
+      "path": "scripts/quality/ip38-http.mjs",
+      "sha256": "35705ad7973b1b5189c63d11c0b5c3407540c5ffcc74fa32131768bc0010a8c4"
+    },
+    {
+      "path": "scripts/quality/ip38-state.ts",
+      "sha256": "a337f5b248ec621dce0df723b5170353a60fa3d354f27432a7b5fe4a138fb48b"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "at": "2026-11-09T14:59:56.314Z",
+  "source": {
+    "files": [
+      "packages/auth/src/service.ts",
+      "packages/catalog/src/media.ts",
+      "packages/catalog/src/storefront.ts",
+      "packages/checkout/src/service.ts",
+      "packages/checkout/src/order.ts",
+      "packages/checkout/src/storefront.ts",
+      "packages/db/src/schema.ts",
+      "packages/db/drizzle/meta/_journal.json",
+      "packages/db/drizzle/0026_loose_sally_floyd.sql",
+      "scripts/quality/ip30-capacity.ts",
+      "scripts/quality/ip30-fixture.ts",
+      "apps/web/src/proxy.ts",
+      "apps/web/next.config.ts"
+    ],
+    "sourceSha256": "35d2fd4d4a015b9ef4bfff690b96e03abc76707b83e342e14d71c99ff62476fd",
+    "buildId": "2mDmyWewO-q4UxI4Da_f-",
+    "next": "16.4.3"
+  },
+  "sourceHashVerified": true,
+  "tests": 182,
+  "automatedAssertionsPassed": true,
+  "firstBatchExitCode": 1,
+  "initialBatchFailures": [
+    "unit-and-http",
+    "production-security-http"
+  ],
+  "rechecks": "test/ip30/rechecks.json",
+  "automaticChecksPassedAfterTargetedRechecks": true,
+  "securityHttpChecks": 6,
+  "livePages": 22,
+  "productPagesChecked": 0,
+  "tenantSecurityChecks": 8,
+  "functionalPassed": true,
+  "proposedBudgetsMet": false,
+  "manualAcceptance": false,
+  "releaseCandidateReady": false,
+  "phases": [
+    {
+      "products": 500,
+      "sources": 2500,
+      "variants": "4000",
+      "historyOrders": 10000,
+      "coldP95Ms": 396.12080000000424,
+      "quietP95Ms": 206.14689999999246,
+      "loadedP95Ms": 293.2115000000049,
+      "quoteP95Ms": 432.52270000000135,
+      "submitP95Ms": 822.2054000000062,
+      "checkoutErrors": 0,
+      "browsingErrors": 0,
+      "financial": {
+        "orders": 20,
+        "carts": 20,
+        "unexpected_paid": 0,
+        "amount_mismatches": 0,
+        "negativeInventory": 0,
+        "passed": true
+      }
+    },
+    {
+      "products": 1000,
+      "sources": 5000,
+      "variants": "8000",
+      "historyOrders": 50000,
+      "coldP95Ms": 693.695400000026,
+      "quietP95Ms": 359.2921000000206,
+      "loadedP95Ms": 497.9791999999434,
+      "quoteP95Ms": 509.1294999999809,
+      "submitP95Ms": 1067.775100000028,
+      "checkoutErrors": 0,
+      "browsingErrors": 0,
+      "financial": {
+        "orders": 20,
+        "carts": 20,
+        "unexpected_paid": 0,
+        "amount_mismatches": 0,
+        "negativeInventory": 0,
+        "passed": true
+      }
+    }
+  ],
+  "fixtureCleanup": true,
+  "acceptance": "in_review",
+  "open": [
+    "1000-product cold ranking p95 exceeds 500 ms",
+    "1000-product submit p95 exceeds 1000 ms",
+    "Real browser/mobile/screen reader and business tasks",
+    "Web Vitals, provider and hosting acceptance H01-H06/IP31-34"
+  ],
+  "capacityCommandExitCode": 0,
+  "verification": {
+    "fixtureManifestAbsent": true,
+    "fixtureProducts": 0,
+    "fixtureOrders": 0,
+    "webHealth": "ok",
+    "webOrigin": "http://127.0.0.1:3000"
+  }
+}

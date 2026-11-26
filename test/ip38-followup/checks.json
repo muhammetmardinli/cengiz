@@ -1,0 +1,198 @@
+{
+  "at": "2026-11-09T20:15:49.893Z",
+  "package": "IP-38 additional catalogue UI request",
+  "buildId": "9zrxovGaXWg5HGMqPkE9_",
+  "tests": {
+    "records": 59,
+    "passed": 59,
+    "failed": 0,
+    "cancelled": 0,
+    "log": "local-data/followup-tests-final.log",
+    "notes": "Node parent records are included; earlier failed fixture setup and repeated runs are not added."
+  },
+  "http": {
+    "at": "2026-11-09T20:14:54.651Z",
+    "buildId": "9zrxovGaXWg5HGMqPkE9_",
+    "passed": true,
+    "checks": [
+      "live moving strip, footer wave and mobile search present",
+      "six-second wave, motion controls and reduced-motion CSS",
+      "actual public product SSR metadata, Product/Offer, Organization, BreadcrumbList and responsive images",
+      "public bounded suggestions without internal fields",
+      "search validation and protected SEO audit",
+      "HTTPS production policy: canonical, filtered/search noindex and genuine invalid-page 404",
+      "HTTPS sitemap only contains current public canonical URLs",
+      "robots permits real pagination and blocks private routes",
+      "permanent home category discovery area in real SSR",
+      "category/collection/product administration remains protected",
+      "bulk mutation rejects anonymous and foreign-Origin requests"
+    ],
+    "productsChecked": 2,
+    "sitemapURLsChecked": 3,
+    "httpsPolicyTest": "local child process with APP_ORIGIN=https://localhost; no DNS, deployment or provider calls",
+    "browserVisualTest": false
+  },
+  "storefront": {
+    "pages": 22,
+    "catalogItems": 2,
+    "productPagesChecked": 2,
+    "anonymousAccess": "blocked",
+    "foreignOrigin": "blocked",
+    "paymentReady": false,
+    "untrustedPaymentReturn": "pending",
+    "robots": true,
+    "sitemap": true
+  },
+  "validation": {
+    "webLint": true,
+    "catalogLint": true,
+    "uiLint": true,
+    "scriptLint": true,
+    "webTypes": true,
+    "catalogTypes": true,
+    "uiTypes": true,
+    "productionBuild": true
+  },
+  "cleanup": {
+    "at": "2026-11-09T20:13:29.362Z",
+    "testStoresRemaining": 0,
+    "categories": {
+      "published": 0,
+      "draft_marked_home": 1,
+      "published_marked_home": 0
+    },
+    "cataloguePublicationChangedByThisTask": false,
+    "syntheticDevelopmentFixturesCreated": false,
+    "externalMessagesSent": false,
+    "providerPaymentCalls": false
+  },
+  "migrationRequired": false,
+  "selection": {
+    "modes": [
+      "individual",
+      "page",
+      "filtered across all pages",
+      "all store products"
+    ],
+    "exclusions": true,
+    "maxProducts": 5000,
+    "previewLifetimeMinutes": 10,
+    "previewStorage": "bounded in-process; redo uncommitted preview after restart",
+    "completedReplay": "durable audited transaction"
+  },
+  "browserConnected": false,
+  "manualVisualAcceptance": false,
+  "fullCapacityRerun": false,
+  "webVitalsMeasured": false,
+  "liveDeployment": false,
+  "sourceFiles": [
+    {
+      "path": "packages/catalog/src/contracts.ts",
+      "sha256": "2d93aaee9a979f06be53ebd05b16e737ece6e4f5c16bb475bbab159d56a28e26"
+    },
+    {
+      "path": "packages/catalog/src/product-query.ts",
+      "sha256": "3d13f68b4da358b0161896f751203e60a05a800736bee5fa7bf7f43c8a992d7b"
+    },
+    {
+      "path": "packages/catalog/src/bulk.ts",
+      "sha256": "fdcac4d40c104251cbdab8a2806a1b5c1c1b9ab724491c9d46f65042941e2a25"
+    },
+    {
+      "path": "packages/catalog/src/service.ts",
+      "sha256": "ad42ccb9870824e7d52f90ef988d1ecf2f6ce33430fb3e4ab930f0f3bbe7df63"
+    },
+    {
+      "path": "packages/catalog/tests/bulk.test.ts",
+      "sha256": "abfebaa49445401e6e29987e5b64b111a21878e8530089db1d2b5a9a85610b70"
+    },
+    {
+      "path": "packages/catalog/tests/catalog.test.ts",
+      "sha256": "10f7b3538a2b362f722a41566496ee8da54aed36cf560241764b6e8e3f475059"
+    },
+    {
+      "path": "packages/ui/src/components.tsx",
+      "sha256": "2f54cd4fca792b6c1bacf8c84d962bbaf60277da547f726f462109858ae263e6"
+    },
+    {
+      "path": "apps/web/src/components/catalog/product-bulk.tsx",
+      "sha256": "7f1d4045e93d89f607eefd5456a0df7fbcf7a7a87f6eeec057431579b2652b6e"
+    },
+    {
+      "path": "apps/web/src/components/catalog/product-list.tsx",
+      "sha256": "c677a83c3b3f6b532614de4c8feee337d95f5f23d5637b3b4fa8ed46ddd10440"
+    },
+    {
+      "path": "apps/web/src/components/catalog/categories-screen.tsx",
+      "sha256": "f7fbf03973abfd41bbe7d51e5a5f97ead8e1ff587fa1628bf415275ee9c56cc8"
+    },
+    {
+      "path": "apps/web/src/components/catalog/collections-screen.tsx",
+      "sha256": "6dcdffe5d5edbf776a1050c8d586075bd9423d841821b1113b17c56bed66a2d0"
+    },
+    {
+      "path": "apps/web/src/components/catalog/group-browser.tsx",
+      "sha256": "86222f76c58d3cdfb8e870c01d5ce960b1785bcfecff9e6b0197fa809b44a482"
+    },
+    {
+      "path": "apps/web/src/components/catalog/group-visibility.tsx",
+      "sha256": "9df7d798dfaacf4539d981607cd6482804bb1f47e3ef5567eb8a8cd4113e51f6"
+    },
+    {
+      "path": "apps/web/src/components/catalog/grouping-common.ts",
+      "sha256": "4105bb9ba697ea408cc0785ffb156145e70c0976d11a37064f0c2ec025b0281f"
+    },
+    {
+      "path": "apps/web/src/app/yonetim/(panel)/catalog.css",
+      "sha256": "d335e6cd5e3e6cac2993babec47e38037d39ef8bef11cbf7be490fd03514218d"
+    },
+    {
+      "path": "apps/web/src/app/yonetim/(panel)/urunler/page.tsx",
+      "sha256": "db2f86ba8531f83ee9985543fe05165288136d22e8f215b15abc327175513734"
+    },
+    {
+      "path": "apps/web/src/components/storefront/communication-preferences.tsx",
+      "sha256": "cdad211ae643855831ec08c1930d854ce1364b5208c3dd69eee4c3554c4eb3fb"
+    },
+    {
+      "path": "apps/web/src/components/storefront/home-categories.tsx",
+      "sha256": "40cce63066e47fb43efcc0341aa9ae86fbce0e631b5513ba0c4622d6b3932b65"
+    },
+    {
+      "path": "apps/web/src/components/storefront/account.tsx",
+      "sha256": "885febd966f07d39b16ea099590132140191d2e67d11c6f719ed3e518f67abfa"
+    },
+    {
+      "path": "apps/web/src/components/storefront/client.tsx",
+      "sha256": "89d4b87463a2074ae97aa5b1c8e3c33c33c5f8fefab7a56ee6f9cd1c259e1258"
+    },
+    {
+      "path": "apps/web/src/components/storefront/server.tsx",
+      "sha256": "cba740a60757f49184d9b197c1e802610c2c374f3a0229dbcc2d153e696dd070"
+    },
+    {
+      "path": "apps/web/src/components/storefront/storefront-live.css",
+      "sha256": "ca53ba36f4893c34b6ed8b21b46d553f9919f8edde064a2e699f9a8ff600ba95"
+    },
+    {
+      "path": "apps/web/src/app/api/storefront/[[...section]]/route.ts",
+      "sha256": "5c43e70eb0434072c0ce4521d154d55b40cca6d49de6e49c064044919fcc4bb1"
+    },
+    {
+      "path": "apps/web/tests/catalog-ux.test.tsx",
+      "sha256": "d1e27cf9b0df9c56fe1745886792d2a96763568d180ebc93406129467257b95f"
+    },
+    {
+      "path": "scripts/quality/catalog-ux-http.mjs",
+      "sha256": "d3212a90e47e5e883e53a645b0aed1e3f3b95a8e85c19c8ba70983188ae1fa85"
+    },
+    {
+      "path": "scripts/quality/catalog-ux-state.ts",
+      "sha256": "a83427518ad1f24e3188d0cf04f8d623e1e28b6d43e19ad3ac1ac18d87ce8584"
+    },
+    {
+      "path": "scripts/quality/ip38-http.mjs",
+      "sha256": "f2f7b4b48bcc1f59d74f1db50ee1300d03b921d8ae1b6815a397d011f2f40819"
+    }
+  ]
+}

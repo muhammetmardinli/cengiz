@@ -1,0 +1,7 @@
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+import {createHash} from "node:crypto";
+import {readFile} from "node:fs/promises";
+import {join} from "node:path";
+export async function sourceArtifact(root:string){const files=["packages/auth/src/service.ts","packages/catalog/src/media.ts","packages/catalog/src/storefront.ts","packages/checkout/src/service.ts","packages/checkout/src/order.ts","packages/checkout/src/storefront.ts","packages/db/src/schema.ts","packages/db/drizzle/meta/_journal.json","packages/db/drizzle/0026_loose_sally_floyd.sql","scripts/quality/ip30-capacity.ts","scripts/quality/ip30-fixture.ts","apps/web/src/proxy.ts","apps/web/next.config.ts"];const hash=createHash("sha256");for(const file of files){hash.update(file);hash.update(await readFile(join(root,file)));}return {files,sourceSha256:hash.digest("hex"),buildId:(await readFile(join(root,"apps/web/.next/BUILD_ID"),"utf8").catch(()=>"not-built")).trim(),next:JSON.parse(await readFile(join(root,"node_modules/next/package.json"),"utf8")).version};}
+export async function postgresMemory(){if(process.platform!=="win32")return {measured:false};const {stdout}=await promisify(execFile)("powershell.exe",["-NoProfile","-Command","Get-Process -Name postgres | Select-Object Id,WorkingSet64,PrivateMemorySize64,CPU | ConvertTo-Json -Compress"],{windowsHide:true,timeout:10000});return {measured:true,scope:"PostgreSQL cluster process snapshots at phase end; working sets can include shared pages, not unique physical or peak memory",processes:JSON.parse(stdout)};}

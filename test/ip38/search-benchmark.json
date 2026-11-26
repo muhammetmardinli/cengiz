@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-09T19:26:07.252Z",
+  "target": "isolated test PostgreSQL",
+  "products": 1000,
+  "published": 999,
+  "qualityCases": [
+    "trko",
+    "gomelk",
+    "elbse",
+    "ipek esarp",
+    "cafe"
+  ],
+  "qualityPassed": 5,
+  "samples": 20,
+  "p95Ms": 175.3,
+  "maxMs": 189.5,
+  "suggestionP95Ms": 65.9,
+  "indexAndRankingProbeMs": 22.5,
+  "baselineListProbeMs": 144.3,
+  "analyze": false,
+  "browserOrHostingMeasurement": false,
+  "cleanup": "outer transaction rolled back"
+}
